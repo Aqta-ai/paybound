@@ -158,3 +158,62 @@ select:focus-visible,textarea:focus-visible,pre:focus-visible,h2:focus-visible,s
 @media(max-width:760px){.obh1{font-size:28px}.obgrid{grid-template-columns:1fr}.row.logrow{grid-template-columns:76px minmax(0,1fr)}.row.logrow>:nth-child(3),.row.logrow>:nth-child(4){grid-column:2}.tryown{grid-template-columns:1fr}.sealnext .obbtn{width:100%}}
 .ob footer a,.ob .obmsg a,.ob .byaqta{display:inline-block;padding-block:4px}
 .obcard p,.obdl dd{overflow-wrap:anywhere}
+
+/* ---------- Polish pass, 2 Dec 2026 ----------
+   Buttons: solid primary with a soft layered shadow, a 1px lift on hover, a
+   press-down on click and a 2px focus ring. Only transform and opacity animate;
+   the deeper hover shadow is a pseudo-element that fades in. */
+:root{--sh1:0 1px 1px rgba(11,18,16,.08),0 4px 10px -3px rgba(11,18,16,.22);--sh2:0 2px 3px rgba(11,18,16,.08),0 12px 22px -8px rgba(11,18,16,.32);--card-sh:0 1px 2px rgba(11,18,16,.04),0 8px 20px -14px rgba(11,18,16,.22)}
+.go,.obbtn,.ghost,.vbtn,.cta a{position:relative;transition:transform .16s cubic-bezier(.2,.7,.2,1)}
+.go,.obbtn:not(.ghostbtn){box-shadow:var(--sh1)}
+.go::after,.obbtn:not(.ghostbtn)::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:var(--sh2);opacity:0;transition:opacity .18s ease;pointer-events:none}
+.go:hover,.obbtn:hover,.ghost:hover,.vbtn:hover{transform:translateY(-1px)}
+.go:hover::after,.obbtn:not(.ghostbtn):hover::after{opacity:1}
+.go:active,.obbtn:active,.ghost:active,.vbtn:active{transform:translateY(1px)}
+.go:active::after,.obbtn:active::after{opacity:0}
+.obbtn:disabled,.obbtn:disabled:hover,.obbtn:disabled:active{transform:none}.obbtn:disabled::after{content:none}
+.go:focus-visible,.obbtn:focus-visible,.ghost:focus-visible,.vbtn:focus-visible,.chip2:focus-visible,.presets button:focus-visible,.btn:focus-visible,.more:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+.ghost,.vbtn,.obbtn.ghostbtn{box-shadow:0 1px 1px rgba(11,18,16,.05)}
+.cta .go{min-height:44px;display:inline-flex;align-items:center}
+.cta a.ghost{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+
+/* Cards that are links lift on hover; static cards keep a soft shadow. */
+.how>div,.addCard,.stat,.built div,.obcard,.try,.card,.side{box-shadow:var(--card-sh)}
+.tryown a,.gal a{position:relative;transition:transform .2s cubic-bezier(.2,.7,.2,1)}
+.tryown a::after,.gal a::after{content:"";position:absolute;inset:-1px;border-radius:inherit;box-shadow:var(--sh2);opacity:0;transition:opacity .2s ease;pointer-events:none}
+.tryown a:hover,.gal a:hover{transform:translateY(-3px)}
+.tryown a:hover::after,.gal a:hover::after{opacity:1}
+.gal picture,.gal img{display:block;width:100%;height:auto}
+.tryown a:focus-visible,.gal a:focus-visible,.side a.k:focus-visible,.side .links a:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+
+/* Scroll reveal, only once reveal.js has marked the page. */
+.rv{transition:opacity .5s ease,transform .5s cubic-bezier(.2,.7,.2,1)}
+html.js-rv .rv:not(.in){opacity:0;transform:translateY(12px)}
+
+/* Loading: a small spinner on busy messages and a pulse on skeleton rows. */
+.obmsg.busy{display:flex;gap:10px;align-items:flex-start}
+.obmsg.busy::before{content:"";flex:none;width:14px;height:14px;margin-top:3px;border-radius:50%;border:2px solid #e3cf86;border-top-color:#8a6d00;animation:pbspin .8s linear infinite}
+.skel{animation:pbpulse 1.4s ease-in-out infinite}
+.skel.empty,.skel.err{animation:none}
+.skel.err{color:#7d1f17}
+@keyframes pbspin{to{transform:rotate(360deg)}}
+@keyframes pbpulse{50%{opacity:.55}}
+
+/* Touch: every control at least 44px tall. */
+@media(pointer:coarse){
+ .presets button,.chip2,.btn,.side .links a,.side a.k,.more,.filters input,.fld input,.vbtn,.go,.ghost{min-height:44px}
+ .presets button,.chip2,.btn,.side .links a{display:inline-flex;align-items:center;justify-content:center}
+ .side a.k{align-items:center}
+ .frg{min-height:44px}.frg input{width:22px;height:22px}
+ .addCard a{display:inline-flex;align-items:center;min-height:44px;padding-block:0}
+ .obnav a{min-height:44px}
+ footer a,.byaqta,.verifyLine a,.ob footer a,.ob .obmsg a,.obmsg a{display:inline-flex;align-items:center;min-height:44px;padding-block:0;margin-block:0}
+}
+
+@media (prefers-reduced-motion:reduce){
+ .go,.obbtn,.ghost,.vbtn,.cta a,.tryown a,.gal a,.rv,.go::after,.obbtn::after,.tryown a::after,.gal a::after,.row.hl{transition:none}
+ .go:hover,.obbtn:hover,.ghost:hover,.vbtn:hover,.go:active,.obbtn:active,.ghost:active,.vbtn:active,.tryown a:hover,.gal a:hover{transform:none}
+ html.js-rv .rv:not(.in){opacity:1;transform:none}
+ .obmsg.busy::before{animation:none;border-top-color:#e3cf86}
+ .skel{animation:none}
+}

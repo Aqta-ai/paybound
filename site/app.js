@@ -13,7 +13,7 @@ const scan=(href)=>h("a",{class:"m",href,target:"_blank",rel:"noopener"});
 const [ev,recs]=await Promise.all([fetch("/api/events").then(r=>r.json()).catch(()=>({error:"Could not read BNB testnet right now. Try again in a minute."})),fetch("/records.json").then(r=>r.json()).catch(()=>[])]);
 const byTx=new Map(recs.map(r=>[r.tx,r]));
 const list=document.getElementById("list");
-if(ev.error){list.replaceChildren(h("div",{class:"skel"},String(ev.error)));}
+if(ev.error){document.getElementById("meta").textContent="";const again=h("button",{class:"btn",type:"button"},"Try again");again.addEventListener("click",()=>location.reload());list.replaceChildren(h("div",{class:"skel err",role:"status"},String(ev.error)," ",again));}
 else{
  const events=ev.events.filter(e=>isHex(e.tx,64)&&isHex(e.recipient,40));
  const paid=events.filter(e=>e.kind==="paid"),ref=events.filter(e=>e.kind==="refused");
@@ -21,7 +21,8 @@ else{
  document.getElementById("sWrong").textContent=paid.filter(e=>e.recipient.toLowerCase()!==SUPPLIER).length;
  const live=Number.isInteger(ev.liveFrom)?` · indexed to block ${ev.indexedTo.toLocaleString()}, blocks ${ev.liveFrom.toLocaleString()}–${ev.head.toLocaleString()} read live`+(ev.gap?`, blocks ${ev.gap.from.toLocaleString()}–${ev.gap.to.toLocaleString()} not yet indexed`:""):"";
  document.getElementById("meta").textContent=`${events.length} decisions · blocks ${Number(ev.start).toLocaleString()}–${Number(ev.head).toLocaleString()}${live}`;
- list.replaceChildren(...events.map((e,i)=>{const tx=e.tx.toLowerCase();const rec=byTx.get(tx);const isPaid=e.kind==="paid";const url="https://testnet.bscscan.com/tx/"+tx;
+ if(!events.length)list.replaceChildren(h("div",{class:"skel empty"},"No vault decisions in this block range yet. New payments and refusals appear here as the chain records them."));
+ else list.replaceChildren(...events.map((e,i)=>{const tx=e.tx.toLowerCase();const rec=byTx.get(tx);const isPaid=e.kind==="paid";const url="https://testnet.bscscan.com/tx/"+tx;
   const link=scan(url);link.textContent=short(tx)+" ↗";
   return h("div",{class:"row",id:"tx-"+tx,"data-kind":isPaid?"paid":"refused","data-i":String(i)},
    h("span",null,h("span",{class:"badge "+(isPaid?"paid":"refused")},isPaid?"Paid":"Refused")),
