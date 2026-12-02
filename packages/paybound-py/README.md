@@ -4,9 +4,11 @@
 
 # paybound (Python)
 
-**Let AI agents pay on BNB Smart Chain without giving them unlimited authority.**
+**An AI agent with a wallet can be tricked into paying the wrong address. With Paybound it can only pay what you approved.**
 
-> Your agent makes the payment decisions. It cannot pay out of the vault beyond the approval you signed: this recipient, up to this amount, this many times. (This covers funds held in the vault; keep the agent's own wallet to gas only.)
+Paybound by Aqta, the open on-chain reference for Seal: security for AI agents that act.
+
+> A changed address, a lookalike from address poisoning or a fake "new deposit address" message can fool an agent. Yours still makes the payment decisions, but it cannot pay out of the vault beyond the approval you signed: this recipient, up to this amount, this many times. (This covers funds held in the vault; keep the agent's own wallet to gas only.)
 
 [![License Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](./LICENSE) ![BNB Smart Chain testnet](https://img.shields.io/badge/BNB%20Smart%20Chain-testnet-F0B90B.svg) ![web3.py](https://img.shields.io/badge/built%20on-web3.py-3776AB.svg) ![npm twin](https://img.shields.io/badge/also%20on-npm-CB3837.svg)
 
@@ -30,7 +32,11 @@ submit(w3, AGENT_KEY, vault, signed, request_for(approval))                     
 submit(w3, AGENT_KEY, vault, signed, request_for(approval))                            # Refused: UsesExhausted
 ```
 
-Also: `approval_digest`, `check_request` (dry run), `read_log`, `REASONS`. BSC testnet (97) and local chains only; testnet software, not audited. Apache-2.0. Built by Aqta, aqta.ai/seal.
+Also: `approval_digest`, `check_request` (dry run), `read_log`, `REASONS`.
+
+Command line (read-only): `paybound --help`, and `paybound log --vault 0x.. --rpc <url>` prints every approval, payment and refusal event as JSON lines. Many public RPCs cap the block range of a log query; a local chain or your own node works.
+
+BSC testnet (97) and local chains only. Testnet software, not audited; a reference implementation, not a payment product. Proof of every testnet run: [PROOF.md](https://github.com/Aqta-ai/paybound/blob/main/PROOF.md). Apache-2.0. Built by Aqta, [aqta.ai/seal](https://aqta.ai/seal).
 
 What you see when you run the quickstart ([examples/quickstart](examples/)):
 

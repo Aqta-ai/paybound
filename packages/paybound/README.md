@@ -4,9 +4,11 @@
 
 # paybound
 
-**Let AI agents pay on BNB Smart Chain without giving them unlimited authority.**
+**An AI agent with a wallet can be tricked into paying the wrong address. With Paybound it can only pay what you approved.**
 
-> Your agent makes the payment decisions. It cannot pay out of the vault beyond the approval you signed: this recipient, up to this amount, this many times. (This covers funds held in the vault; keep the agent's own wallet to gas only.)
+Paybound by Aqta, the open on-chain reference for Seal: security for AI agents that act.
+
+> A changed address, a lookalike from address poisoning or a fake "new deposit address" message can fool an agent. Yours still makes the payment decisions, but it cannot pay out of the vault beyond the approval you signed: this recipient, up to this amount, this many times. (This covers funds held in the vault; keep the agent's own wallet to gas only.)
 
 [![License Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](./LICENSE) ![BNB Smart Chain testnet](https://img.shields.io/badge/BNB%20Smart%20Chain-testnet-F0B90B.svg) ![viem](https://img.shields.io/badge/built%20on-viem-1e1e20.svg) ![Python twin](https://img.shields.io/badge/also%20in-Python-3776AB.svg)
 
@@ -121,4 +123,4 @@ Environment: `RPC_URL`, `APPROVER_PRIVATE_KEY` (approve), `AGENT_PRIVATE_KEY` (c
 
 ## Status
 
-Testnet software, not audited. Covered by the repository's contract and TypeScript tests and a simulated 1,000-agent attack run (11,100 attacks, nothing received by attackers, local chain). Source: github.com/Aqta-ai/paybound. Built by Aqta (aqta.ai/seal). Apache-2.0.
+Testnet only, not audited. A reference implementation, not a payment product. Covered by the repository's contract and TypeScript tests, and a local multi-agent attack simulation you can rerun (`npm run sim` in the repository). Every testnet transaction with a link: [PROOF.md](https://github.com/Aqta-ai/paybound/blob/main/PROOF.md). Source: [github.com/Aqta-ai/paybound](https://github.com/Aqta-ai/paybound). Built by Aqta ([aqta.ai/seal](https://aqta.ai/seal)). Apache-2.0.
