@@ -1,6 +1,6 @@
 {
   "name": "paybound",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Paybound by Aqta: an AI agent with a wallet can only pay what a person approved. Changed addresses, lookalike (poisoned) addresses and replays are refused on chain by a vault, with the reason. BNB Smart Chain testnet only, not audited.",
   "license": "Apache-2.0",
   "type": "module",
