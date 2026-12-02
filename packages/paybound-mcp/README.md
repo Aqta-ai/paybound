@@ -20,4 +20,4 @@ From this repository: `cd packages/paybound-mcp && npm install`, then add to you
 
 Then ask your agent: "Would the Paybound vault pay 3,900 to Kowloon Ceramics?" or "Show me the refused payments and verify one Seal record."
 
-Testnet only, not audited; a reference implementation, not a payment product. Not yet published to npm: run it from the repository as above. Settings: `PAYBOUND_RPC_URL` (default `https://bsc-prebsc-dataseed.bnbchain.org`), `PAYBOUND_LIVE_URL` (default `https://paybound-eight.vercel.app`).
+Testnet only, not audited; a reference implementation, not a payment product. Not yet published to npm: run it from the repository as above. Settings: `PAYBOUND_RPC_URL` (default `https://bsc-prebsc-dataseed.bnbchain.org`), `PAYBOUND_LIVE_URL` (default `https://paybound.aqta.ai`).

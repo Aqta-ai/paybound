@@ -12,7 +12,7 @@ const here = (f) => new URL(f, import.meta.url);
 const RECORDS = JSON.parse(readFileSync(here("./records.json"), "utf8"));
 const TRY = JSON.parse(readFileSync(here("./try-approval.json"), "utf8"));
 const RPC = process.env.PAYBOUND_RPC_URL || "https://bsc-prebsc-dataseed.bnbchain.org";
-const LIVE = process.env.PAYBOUND_LIVE_URL || "https://paybound-eight.vercel.app";
+const LIVE = process.env.PAYBOUND_LIVE_URL || "https://paybound.aqta.ai";
 const SEAL = "https://api.aqta.ai";
 const REASONS = ["Ok","Paused","NotAgent","BadSignature","NotEnoughApprovers","Expired","Revoked","UsesExhausted","TokenMismatch","RecipientMismatch","RecipientNotAllowed","ZeroAmount","AmountAboveApproval","CapExceeded","DailyLimitExceeded","InsufficientBalance"];
 const CHECK_ABI = [{ type: "function", name: "check", stateMutability: "view",

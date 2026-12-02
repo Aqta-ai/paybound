@@ -24,7 +24,7 @@ classifiers = [
 paybound = "paybound.cli:main"
 
 [project.urls]
-Homepage = "https://paybound-eight.vercel.app"
+Homepage = "https://paybound.aqta.ai"
 Source = "https://github.com/Aqta-ai/paybound"
 Proof = "https://github.com/Aqta-ai/paybound/blob/main/PROOF.md"
 Issues = "https://github.com/Aqta-ai/paybound/issues"

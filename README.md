@@ -20,7 +20,7 @@ The agent can only pay what a person approved. The funds sit in a vault contract
 
 ## Try it
 
-**In your browser, 10 seconds:** open [paybound-eight.vercel.app](https://paybound-eight.vercel.app) and, under "Try to break it", press *Lookalike address* or *Change the wallet*. The real vault on BNB Smart Chain testnet answers `RecipientMismatch`. Read-only: nothing moves.
+**In your browser, 10 seconds:** open [paybound.aqta.ai](https://paybound.aqta.ai) and, under "Try to break it", press *Lookalike address* or *Change the wallet*. The real vault on BNB Smart Chain testnet answers `RecipientMismatch`. Read-only: nothing moves.
 
 **On your machine, one command** (Node.js 22 or later, about a minute):
 
@@ -32,7 +32,7 @@ Expect 120 passing tests (65 Solidity, 55 Node.js), then a table of each attack 
 
 ## Proof
 
-Every claim with a link: [PROOF.md](PROOF.md). Every vault decision, read live from the chain: [paybound-eight.vercel.app](https://paybound-eight.vercel.app).
+Every claim with a link: [PROOF.md](PROOF.md). Every vault decision, read live from the chain: [paybound.aqta.ai](https://paybound.aqta.ai).
 
 Four attacks, zero sent. Run on BNB Smart Chain testnet on 27 November 2026; the full run is in [`evidence/wp9-four-attacks-testnet-2026-11-27.json`](evidence/wp9-four-attacks-testnet-2026-11-27.json).
 

@@ -41,7 +41,7 @@
     "url": "git+https://github.com/Aqta-ai/paybound.git",
     "directory": "packages/paybound-mcp"
   },
-  "homepage": "https://paybound-eight.vercel.app",
+  "homepage": "https://paybound.aqta.ai",
   "bugs": {
     "url": "https://github.com/Aqta-ai/paybound/issues"
   },
