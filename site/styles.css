@@ -86,7 +86,7 @@ h2.sec{font-size:15px;margin:6px 0 12px}
  .cmp{grid-template-columns:1fr}
 }
 @media(max-width:420px){.how{grid-template-columns:1fr}}
-.heroViz.flat{background:linear-gradient(90deg,#fff,#eef8f2 50%,#fff)}
+.heroViz.flat{display:none}
 .cta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 28px}.cta a{text-decoration:none;display:inline-block}
 .ghost{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 16px;font-weight:600}.ghost:hover{border-color:#c9d1ce}
 h2.sec2{font-size:24px;letter-spacing:-.02em;margin:8px 0 6px}.lead{color:var(--mut);margin:0 0 16px;max-width:720px}
@@ -106,3 +106,10 @@ footer p{margin:0 0 6px}footer b{color:var(--ink);font-weight:600}
 @media(max-width:520px){.lfull{display:none}.lshort{display:inline}.live{white-space:nowrap}.brand{font-size:17px}}
 .more{display:block;width:100%;border:0;border-top:1px solid var(--line);background:#fff;padding:12px;font:inherit;font-weight:600;color:var(--g);cursor:pointer}.more:hover{background:#f4f7f6}
 @media(min-width:901px){.heroGrid .try{margin-top:24px}}
+
+/* Keyboard focus: one visible ring everywhere */
+a:focus-visible,button:focus-visible,input:focus-visible,video:focus-visible{outline:2px solid var(--g);outline-offset:2px;border-radius:6px}
+/* Touch: small inline links get a taller hit area without moving the layout */
+@media(pointer:coarse){.byaqta,footer a,.verifyLine a{display:inline-block;padding-block:12px;margin-block:-12px}
+.addCard a{padding-block:10px}
+.side .links a,.btn,.chip2{min-height:32px;display:inline-flex;align-items:center}}

@@ -51,9 +51,11 @@ document.addEventListener("click",(evt)=>{const a=evt.target.closest(".side a.k"
  row.scrollIntoView({behavior:"smooth",block:"center"});row.classList.add("hl");setTimeout(()=>row.classList.remove("hl"),1600);const s=row.querySelector(".btn.seal");if(s&&!row.querySelector(".check"))s.click();});
 
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-if(!ev.error){
+// Without WebGL (phones, reduced motion, no chain data) the canvas would stay blank, so the panel is hidden.
+const draw2d=()=>{document.getElementById("viz").classList.add("flat")};
+if(ev.error)draw2d();
+else{
  const c=document.getElementById("c3d");
- const draw2d=()=>{document.getElementById("viz").classList.add("flat")};
  if(reduce||innerWidth<700||!window.WebGLRenderingContext){draw2d();}
  else (window.requestIdleCallback||((f)=>setTimeout(f,300)))(()=>import("./hero3d.js").then(m=>m.startHero(c,ev.events)).catch(draw2d));
 }
