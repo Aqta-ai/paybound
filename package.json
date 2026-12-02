@@ -25,7 +25,8 @@
     "add-approver": "tsx scripts/add-approver.ts",
     "add-passkey": "tsx scripts/add-passkey.ts",
     "proof:market": "tsx scripts/testnet-market-proof.ts",
-    "verify:seal": "node scripts/verify-seal-records.mjs"
+    "verify:seal": "node scripts/verify-seal-records.mjs",
+    "site:vendor": "node scripts/build-site-vendor.mjs"
   },
   "engines": {
     "node": ">=22"
@@ -34,6 +35,7 @@
     "@nomicfoundation/hardhat-node-test-runner": "^3.1.2",
     "@nomicfoundation/hardhat-viem": "^3.1.0",
     "@types/node": "^26.6.6",
+    "esbuild": "0.28.2",
     "forge-std": "github:foundry-rs/forge-std#v1.9.7",
     "hardhat": "^3.22.0",
     "lucide-static": "^1.80.0",
