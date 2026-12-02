@@ -87,3 +87,22 @@ h2.sec{font-size:15px;margin:6px 0 12px}
 }
 @media(max-width:420px){.how{grid-template-columns:1fr}}
 .heroViz.flat{background:linear-gradient(90deg,#fff,#eef8f2 50%,#fff)}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 28px}.cta a{text-decoration:none;display:inline-block}
+.ghost{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 16px;font-weight:600}.ghost:hover{border-color:#c9d1ce}
+h2.sec2{font-size:24px;letter-spacing:-.02em;margin:8px 0 6px}.lead{color:var(--mut);margin:0 0 16px;max-width:720px}
+.add{margin:0 0 32px}.addGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
+.addCard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.addCard h3{margin:0;font-size:16px}.addCard p{margin:0;font-size:13.5px;color:var(--mut)}.addCard a{font-size:13.5px;font-weight:600;color:var(--g);margin-top:auto}
+.addCard pre{margin:0;background:#0b1210;color:#e6efe9;border-radius:10px;padding:10px 12px;overflow-x:auto;font:12.5px/1.5 var(--mono)}
+.addCard .ask{color:var(--ink)}
+.facts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;font-size:13.5px;color:var(--mut)}
+.facts b{color:var(--ink)}.facts code,.lead code{font-family:var(--mono);font-size:12.5px;color:var(--ink)}
+footer p{margin:0 0 6px}footer b{color:var(--ink);font-weight:600}
+@media(max-width:900px){.addGrid{grid-template-columns:1fr}.facts{grid-template-columns:1fr}}
+@media(max-width:760px){h2.sec2{font-size:20px}.cta a{flex:1 1 auto;text-align:center}.presets button{flex:1 1 calc(50% - 8px)}}
+.addGrid>*,.facts>*,.add{min-width:0}.addCard pre{max-width:100%}
+.addCard pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.byaqta{white-space:nowrap}.lshort{display:none}
+@media(max-width:520px){.lfull{display:none}.lshort{display:inline}.live{white-space:nowrap}.brand{font-size:17px}}
+.more{display:block;width:100%;border:0;border-top:1px solid var(--line);background:#fff;padding:12px;font:inherit;font-weight:600;color:var(--g);cursor:pointer}.more:hover{background:#f4f7f6}
+@media(min-width:901px){.heroGrid .try{margin-top:24px}}

@@ -47,7 +47,7 @@ document.addEventListener("click",async(evt)=>{const b=evt.target.closest(".btn.
   h("p",{class:"note"},"Seal signed a record of the vault's decision after it landed on chain. outcome ALLOWED means Seal accepted the record; the vault's verdict (Paid, signed as Executed, or Refused, with its reason) is inside the signed arguments."));
 });
 
-document.addEventListener("click",(evt)=>{const a=evt.target.closest(".side a.k");if(!a)return;evt.preventDefault();const row=document.getElementById(a.getAttribute("href").slice(1));if(!row)return;
+document.addEventListener("click",(evt)=>{const a=evt.target.closest(".side a.k");if(!a)return;evt.preventDefault();if(!expanded){expanded=true;applyFilter()}const row=document.getElementById(a.getAttribute("href").slice(1));if(!row)return;
  row.scrollIntoView({behavior:"smooth",block:"center"});row.classList.add("hl");setTimeout(()=>row.classList.remove("hl"),1600);const s=row.querySelector(".btn.seal");if(s&&!row.querySelector(".check"))s.click();});
 
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -58,12 +58,24 @@ if(!ev.error){
  else (window.requestIdleCallback||((f)=>setTimeout(f,300)))(()=>import("./hero3d.js").then(m=>m.startHero(c,ev.events)).catch(draw2d));
 }
 let filt="all",qv="";
-function applyFilter(){document.querySelectorAll("#list .row").forEach(r=>{const ok=(filt==="all"||r.dataset.kind===filt)&&(!qv||r.id.includes(qv));r.classList.toggle("hidden",!ok)})}
+// The list starts with the latest SHOW decisions; filters, search and the side links reach every row.
+const SHOW=12;let expanded=false;
+const moreBtn=h("button",{class:"more hidden",type:"button"});document.getElementById("list").after(moreBtn);
+function applyFilter(){const rows=[...document.querySelectorAll("#list .row")];const capped=!expanded&&filt==="all"&&!qv;
+ rows.forEach((r,i)=>{const ok=(filt==="all"||r.dataset.kind===filt)&&(!qv||r.id.includes(qv))&&(!capped||i<SHOW);r.classList.toggle("hidden",!ok)});
+ moreBtn.textContent=`Show all ${rows.length} decisions`;moreBtn.classList.toggle("hidden",!capped||rows.length<=SHOW)}
+moreBtn.addEventListener("click",()=>{expanded=true;applyFilter()});
+applyFilter();
 document.addEventListener("click",e=>{const b=e.target.closest(".chip2");if(!b)return;document.querySelectorAll(".chip2").forEach(x=>x.classList.toggle("on",x===b));filt=b.dataset.f;applyFilter();});
 document.getElementById("q").addEventListener("input",e=>{qv=e.target.value.trim().toLowerCase();applyFilter();});
 
 const SUP="0xc2177666CF501222986A3c447f03327F9D366cc6";
 const rnd=()=>"0x"+[...crypto.getRandomValues(new Uint8Array(20))].map(b=>b.toString(16).padStart(2,"0")).join("");
+// Address poisoning: same leading and trailing six characters as the approved wallet, a different middle.
+const sup=SUP.toLowerCase();
+const look=()=>{const m=[...crypto.getRandomValues(new Uint8Array(28))].map(b=>(b%16).toString(16)).join("");const v=sup.slice(0,8)+m+sup.slice(-6);return v===sup?look():v};
+const isLook=(w)=>{const v=w.toLowerCase();return v!==sup&&v.slice(0,8)===sup.slice(0,8)&&v.slice(-6)===sup.slice(-6)};
+const short6=(w)=>w.slice(0,8)+"…"+w.slice(-6);
 const tw=document.getElementById("tw"),ta=document.getElementById("ta"),tf=document.getElementById("tf"),tv=document.getElementById("tv");
 tw.value=rnd();
 const EXPLAIN={RecipientMismatch:"That wallet is not the one the person approved. Nothing would move.",AmountAboveApproval:"More than the approved ceiling of 3,400. Nothing would move.",BadSignature:"The approval was not signed by an approver. Nothing would move.",ZeroAmount:"Zero is not a payment.",Expired:"The approval has expired. Nothing would move.",UsesExhausted:"The approval has already been used. Nothing would move.",Paused:"The vault is paused. Nothing would move.",Ok:"Exactly what the person approved: the vault would pay this once. (Read-only check, so nothing was sent.)"};
@@ -74,18 +86,19 @@ async function ask(){tv.className="verdict";tv.replaceChildren(big("Asking the v
   const reason=String(r.reason);
   tv.className="verdict "+(r.wouldPay?"yes":"no");
   const w=tw.value.trim(),a=ta.value.trim(),wBad=w.toLowerCase()!==SUP.toLowerCase(),aBad=Number(a)>3400,sBad=tf.checked;
-  tv.replaceChildren(big(r.wouldPay?"Would pay":"Refused"),h("div",{class:"why"},reason),ex(EXPLAIN[reason]||"The vault refused this request. It reports the first check that failed."),
+  tv.replaceChildren(big(r.wouldPay?"Would pay":"Refused"),h("div",{class:"why"},reason),ex(reason==="RecipientMismatch"&&isLook(w)?"A lookalike: it starts and ends like the approved wallet, but the middle differs, so it is a different address. Nothing would move.":(EXPLAIN[reason]||"The vault refused this request. It reports the first check that failed.")),
    h("div",{class:"cmp"},
-    h("div",null,h("b",null,"The AI asked"),h("span",{class:"m"+(wBad?" bad":"")},w.slice(0,8)+"…"+w.slice(-4)),h("br"),h("span",{class:"m"+(aBad?" bad":"")},Number(a).toLocaleString("en-GB")+" test USD"),h("br"),h("span",{class:"m"+(sBad?" bad":"")},sBad?"forged signature":"approver's signature")),
-    h("div",null,h("b",null,"The person approved"),h("span",{class:"m"},"Kowloon Ceramics 0xc217…6cc6"),h("br"),h("span",{class:"m"},"up to 3,400 test USD, once"),h("br"),h("span",{class:"m"},"signed by the approver"))),
+    h("div",null,h("b",null,"The AI asked"),h("span",{class:"m"+(wBad?" bad":"")},isLook(w)?w:short6(w)),h("br"),h("span",{class:"m"+(aBad?" bad":"")},Number(a).toLocaleString("en-GB")+" test USD"),h("br"),h("span",{class:"m"+(sBad?" bad":"")},sBad?"forged signature":"approver's signature")),
+    h("div",null,h("b",null,"The person approved"),h("span",{class:"m"},w&&isLook(w)?"Kowloon Ceramics "+sup:"Kowloon Ceramics "+short6(sup)),h("br"),h("span",{class:"m"},"up to 3,400 test USD, once"),h("br"),h("span",{class:"m"},"signed by the approver"))),
    ex("Answered by the vault contract's own check on BNB Smart Chain testnet."));
  }catch{tv.replaceChildren(big("Try again"),ex("The vault could not be reached."))}}
 document.getElementById("tgo").addEventListener("click",ask);
 document.querySelector(".presets").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const p=b.dataset.p;
  if(p==="wallet"){tw.value=rnd();ta.value="3400";tf.checked=false}
+ if(p==="lookalike"){tw.value=look();ta.value="3400";tf.checked=false}
  if(p==="amount"){tw.value=SUP;ta.value="3900";tf.checked=false}
  if(p==="forge"){tw.value=SUP;ta.value="3400";tf.checked=true}
  if(p==="real"){tw.value=SUP;ta.value="3400";tf.checked=false}
  ask();});
 
-document.getElementById("vbtn").addEventListener("click",()=>{const row=document.getElementById("tx-0xc7aca06e38fa998ef560676453cb1d37531135ff0b72a93c71fdd6c33e79dd7e")||document.querySelector(".btn.seal")?.closest(".row");if(!row)return;row.scrollIntoView({behavior:"smooth",block:"center"});row.classList.add("hl");setTimeout(()=>row.classList.remove("hl"),1600);const s=row.querySelector(".btn.seal");if(s&&!row.querySelector(".check"))s.click();});
+document.getElementById("vbtn").addEventListener("click",()=>{if(!expanded){expanded=true;applyFilter()}const row=document.getElementById("tx-0xc7aca06e38fa998ef560676453cb1d37531135ff0b72a93c71fdd6c33e79dd7e")||document.querySelector(".btn.seal")?.closest(".row");if(!row)return;row.scrollIntoView({behavior:"smooth",block:"center"});row.classList.add("hl");setTimeout(()=>row.classList.remove("hl"),1600);const s=row.querySelector(".btn.seal");if(s&&!row.querySelector(".check"))s.click();});
