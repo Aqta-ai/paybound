@@ -296,6 +296,19 @@ contract SpendGuardVaultTest is Test {
         _refused(a, _sign(APPROVER_A_PK, a), r, SpendGuardVault.Reason.RecipientMismatch);
     }
 
+    // Address poisoning: a lookalike that shares the approved recipient's leading and trailing
+    // characters, as a shortened wallet display shows them, is still a different address.
+    function test_refuses_lookalikeRecipient() public {
+        address lookalike = address(uint160(supplier) ^ (uint160(1) << 80));
+        assertEq(uint160(lookalike) >> 144, uint160(supplier) >> 144);
+        assertEq(uint16(uint160(lookalike)), uint16(uint160(supplier)));
+        SpendGuardVault.Approval memory a = _approval(4_800e18);
+        SpendGuardVault.Request memory r = _request(a, 4_800e18);
+        r.recipient = lookalike;
+        _refused(a, _sign(APPROVER_A_PK, a), r, SpendGuardVault.Reason.RecipientMismatch);
+        assertEq(token.balanceOf(lookalike), 0);
+    }
+
     function test_refuses_raisedAmount() public {
         SpendGuardVault.Approval memory a = _approval(4_800e18);
         _refused(a, _sign(APPROVER_A_PK, a), _request(a, 5_000e18), SpendGuardVault.Reason.AmountAboveApproval);
