@@ -184,4 +184,4 @@ function showResult(signed, json) {
   $("resTitle").focus({ preventScroll: true });
 }
 
-for (const a of document.querySelectorAll(".obnav a")) a.href = pageHref(a.dataset.page, {}, chain);
+for (const a of document.querySelectorAll(".tabs a[data-page]")) a.href = pageHref(a.dataset.page, {}, chain);

@@ -167,6 +167,7 @@ async function render() {
   $("sApp").textContent = s.approvals;
   $("sSet").textContent = s.setup;
   $("out").hidden = false;
+  if ($("empty")) $("empty").hidden = true;
   const scan = L.scanAddress(chain, vault);
   $("meta").replaceChildren(`Vault ${L.short(vault)} · blocks ${range.from.toLocaleString("en-GB")}–${range.to.toLocaleString("en-GB")} · newest first `, scan ? link(scan, "Vault on BscScan") : "");
   earlier.hidden = range.from === 0n;
@@ -184,7 +185,7 @@ async function render() {
       h("span", null, t ? h("a", { class: "btn", href: t, target: "_blank", rel: "noopener" }, "BscScan") : h("span", { class: "m" }, L.short(e.txHash))));
   }));
   const list = $("list");
-  list.replaceChildren(...(rows.length ? rows : [h("div", { class: "skel" }, `No vault events in these blocks. If the vault is older, load earlier blocks or enter the block it was created in.`)]));
+  list.replaceChildren(...(rows.length ? rows : [h("div", { class: "skel empty" }, `No vault events in these blocks. If the vault is older, load earlier blocks or enter the block it was created in.`)]));
   applyFilter();
 }
 
@@ -203,5 +204,5 @@ for (const b of document.querySelectorAll(".filters .chip2")) {
   });
 }
 
-for (const a of document.querySelectorAll(".obnav a")) a.href = pageHref(a.dataset.page, {}, chain);
+for (const a of document.querySelectorAll(".tabs a[data-page], #empty a[data-page]")) a.href = pageHref(a.dataset.page, {}, chain);
 if ($("vault").value && chain.rpc) form.requestSubmit();
