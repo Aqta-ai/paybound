@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deploy a test vault · Paybound by Aqta</title>
+<meta name="description" content="Deploy your own Paybound test vault on BNB Smart Chain testnet from your browser wallet in about two minutes. Testnet only, not audited.">
+<link rel="canonical" href="https://paybound.aqta.ai/start.html">
+<link rel="icon" type="image/png" sizes="32x32" href="media/favicon-32.png"><link rel="apple-touch-icon" href="media/apple-touch-icon.png"><meta name="theme-color" content="#0E7C45">
+<link rel="stylesheet" href="styles.css"></head><body class="ob">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap"><a class="brand" href="./"><svg width="30" height="30" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#0E7C45"/><path d="M10 21V8h5.2a4.3 4.3 0 0 1 0 8.6H10" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="19.5" cy="20" r="2.1" fill="#8EE6B4"/></svg> Paybound</a><a class="byaqta" href="https://aqta.ai/seal" target="_blank" rel="noopener">by Aqta</a><div class="live"><span class="dot"></span><span class="lfull">BNB Smart Chain testnet only</span><span class="lshort">Testnet only</span></div></div></header>
+<main class="wrap" id="main">
+<nav class="obnav" aria-label="Try it with your own wallet"><a href="start.html" data-page="start.html" aria-current="page"><span class="n">1</span>Deploy a vault</a><a href="approve.html" data-page="approve.html"><span class="n">2</span>Approve a payment</a><a href="vault.html" data-page="vault.html"><span class="n">3</span>Watch the vault</a></nav>
+<h1 class="obh1">Deploy your own test vault in 2 minutes</h1>
+<p class="sub">Your wallet becomes the vault's owner, guardian and approver. Your agent gets an address that can only ask the vault to pay. BNB Smart Chain testnet only, not audited.</p>
+<ol class="obsteps">
+<li class="obcard"><h2><span class="n">1</span>Connect your wallet</h2><p class="hint">MetaMask, Rabby or any browser wallet. The page asks it to switch to BNB Smart Chain testnet (chain 97). Mainnet is refused.</p><div id="wallet"></div></li>
+<li class="obcard"><h2><span class="n">2</span>Get test BNB for gas</h2><p class="hint">Creating the vault costs a little test BNB. Test BNB has no value.</p><div class="obrow"><a class="obbtn ghostbtn" href="https://www.bnbchain.org/en/testnet-faucet" target="_blank" rel="noopener">Open the BNB testnet faucet</a><span class="m" id="bal" aria-live="polite"></span></div></li>
+<li class="obcard"><h2><span class="n">3</span>Your agent's address</h2><label for="agent">Agent address</label><input id="agent" name="agent" autocomplete="off" spellcheck="false" inputmode="text" placeholder="0x…" aria-describedby="agentHint"><p class="hint" id="agentHint">The address your agent signs with. It can ask the vault to pay; it cannot change settings or approve anything. Use a different address from your wallet.</p></li>
+<li class="obcard"><h2><span class="n">4</span>Deploy</h2><p class="hint">Your wallet asks you to confirm two transactions: create the vault, then register the agent.</p><button class="obbtn go" id="deploy" type="button" disabled>Deploy test vault</button><div id="dmsg" class="obmsg" role="status" aria-live="polite" hidden></div></li>
+</ol>
+<section class="obcard result" id="result" hidden aria-labelledby="resTitle"><h2 id="resTitle">Your test vault</h2><div id="resBody"></div></section>
+<aside class="sealnext" aria-label="Next step"><p><b>Using this with real money, a bank or a regulated workflow?</b> Paybound is the free, open reference. Seal is Aqta's product for teams whose agents act on real payments.</p><a class="obbtn" href="https://aqta.ai/seal" target="_blank" rel="noopener">Talk to us about Seal</a></aside>
+<footer><p><b>Paybound by Aqta, the open on-chain reference for Seal: security for AI agents that act.</b></p><p>Testnet only, test funds, not audited. A reference implementation, not a payment product.</p><p><a href="./">Paybound</a> · <a href="https://github.com/Aqta-ai/paybound" target="_blank" rel="noopener">Code</a> · <a href="https://github.com/Aqta-ai/paybound/blob/main/PROOF.md" target="_blank" rel="noopener">Proof</a> · <a href="https://aqta.ai/seal" target="_blank" rel="noopener">Seal by Aqta</a></p></footer>
+</main><script src="onboard/start.js" type="module"></script></body></html>

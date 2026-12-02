@@ -13,7 +13,7 @@
 <main class="wrap">
 <div class="heroGrid"><div><h1>An AI agent with a wallet can be tricked.<br><em>Paybound lets it pay only what you approved.</em></h1>
 <p class="sub">A changed address, a lookalike from address poisoning, a fake &ldquo;new deposit address&rdquo; message: the vault refuses any payment a person did not sign, and writes the reason on chain. Try to break it. Nothing moves.</p>
-<div class="cta"><a class="go" href="#add">Add it to your agent</a><a class="ghost" href="https://github.com/Aqta-ai/paybound" target="_blank" rel="noopener">Code on GitHub</a><a class="ghost" href="https://github.com/Aqta-ai/paybound/blob/main/PROOF.md" target="_blank" rel="noopener">Proof</a></div></div>
+<div class="cta"><a class="go" href="#add">Add it to your agent</a><a class="ghost" href="start.html">Deploy your own test vault</a><a class="ghost" href="https://github.com/Aqta-ai/paybound" target="_blank" rel="noopener">Code on GitHub</a><a class="ghost" href="https://github.com/Aqta-ai/paybound/blob/main/PROOF.md" target="_blank" rel="noopener">Proof</a></div></div>
 <section class="try" id="try"><div><h2>Try to break it</h2><p class="s">You are the attacker. Pick an attack and the real vault on BNB Smart Chain testnet answers. Read-only: no transaction, nothing moves.</p>
 <div class="presets"><button type="button" data-p="wallet">Change the wallet</button><button type="button" data-p="lookalike">Lookalike address</button><button type="button" data-p="amount">Raise the amount</button><button type="button" data-p="forge">Forge the approval</button><button type="button" data-p="real">Pay the real invoice</button></div>
 <div class="fld"><div><label for="tw">Pay to wallet</label><input id="tw" spellcheck="false" autocomplete="off"></div><div><label for="ta">Amount (test USD)</label><input id="ta" value="3400" inputmode="decimal"></div></div>
@@ -49,6 +49,10 @@ npm install</code></pre>
 <p class="ask">Then ask: &ldquo;Would the Paybound vault pay 3,900 to Kowloon Ceramics?&rdquo;</p></div>
 </div>
 <ul class="facts"><li><b>Approve in any wallet that signs EIP-712.</b> Phantom was tested in Testnet Mode; contract wallets (ERC-1271) and passkeys work as approvers too.</li><li><b>Dry run before sending.</b> <code>checkRequest</code> returns the reason a request would be refused, at no gas cost.</li><li><b>Every refusal has a reason code.</b> A <code>SpendRefused</code> event on chain, readable with <code>readLog</code> or <code>paybound log</code>.</li><li><b>Works alongside what you have.</b> Daily limits, allowlists, session keys and multisig still apply.</li></ul>
+</section>
+<section class="add" id="own"><h2 class="sec2">Try it with your own wallet</h2><p class="lead">Deploy a test vault from MetaMask or Rabby, approve a payment on your phone, then watch what the vault pays and refuses. BNB Smart Chain testnet only, not audited.</p>
+<div class="tryown"><a href="start.html"><b><span class="n">1</span>Deploy a test vault</b><span class="t">About two minutes in your browser wallet. You are owner and approver.</span></a><a href="approve.html"><b><span class="n">2</span>Approve a payment</b><span class="t">Sign one payment: recipient, amount, uses and expiry.</span></a><a href="vault.html"><b><span class="n">3</span>Watch the vault</b><span class="t">Payments, refusals and their reasons, decoded from the chain.</span></a></div>
+<aside class="sealnext" aria-label="Next step"><p><b>Using this with real money, a bank or a regulated workflow?</b> Paybound is the free, open reference. Seal is Aqta's product for teams whose agents act on real payments.</p><a class="obbtn" href="https://aqta.ai/seal" target="_blank" rel="noopener">Talk to us about Seal</a></aside>
 </section>
 <div class="built"><h3>Built with</h3>
 <div><b>BNB Smart Chain</b><span>the vault contract and every refusal event</span></div>

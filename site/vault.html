@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My vault · Paybound by Aqta</title>
+<meta name="description" content="Paste a Paybound vault address and see its payments, refusals and approvals, decoded from BNB Smart Chain testnet. Read-only; no wallet needed.">
+<link rel="canonical" href="https://paybound.aqta.ai/vault.html">
+<link rel="icon" type="image/png" sizes="32x32" href="media/favicon-32.png"><link rel="apple-touch-icon" href="media/apple-touch-icon.png"><meta name="theme-color" content="#0E7C45">
+<link rel="stylesheet" href="styles.css"></head><body class="ob">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap"><a class="brand" href="./"><svg width="30" height="30" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#0E7C45"/><path d="M10 21V8h5.2a4.3 4.3 0 0 1 0 8.6H10" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="19.5" cy="20" r="2.1" fill="#8EE6B4"/></svg> Paybound</a><a class="byaqta" href="https://aqta.ai/seal" target="_blank" rel="noopener">by Aqta</a><div class="live"><span class="dot"></span><span class="lfull">BNB Smart Chain testnet only</span><span class="lshort">Testnet only</span></div></div></header>
+<main class="wrap" id="main">
+<nav class="obnav" aria-label="Try it with your own wallet"><a href="start.html" data-page="start.html"><span class="n">1</span>Deploy a vault</a><a href="approve.html" data-page="approve.html"><span class="n">2</span>Approve a payment</a><a href="vault.html" data-page="vault.html" aria-current="page"><span class="n">3</span>Watch the vault</a></nav>
+<h1 class="obh1">My vault</h1>
+<p class="sub">Paste a vault address to see its payments, refusals with their reasons, and the approvals they used, read from BNB Smart Chain testnet. Read-only: no wallet needed, nothing is sent.</p>
+<form class="obcard obform" id="form" novalidate><div class="obgrid">
+<div class="f wide"><label for="vault">Vault address</label><input id="vault" name="vault" autocomplete="off" spellcheck="false" placeholder="0x…"></div>
+<div class="f"><label for="from">From block (optional)</label><input id="from" name="from" inputmode="numeric" placeholder="recent blocks" aria-describedby="fromHint"><p class="hint" id="fromHint">Leave empty to read about the last 200,000 blocks. The block your vault was created in is on BscScan.</p></div>
+</div>
+<div class="obrow"><button class="obbtn go" id="read" type="submit">Read the vault</button><button class="obbtn ghostbtn" id="ref" type="button">Use the reference vault</button></div>
+<div id="wallet" class="localonly" hidden></div>
+<div id="rmsg" class="obmsg" role="status" aria-live="polite" hidden></div>
+</form>
+<section id="out" hidden aria-labelledby="outTitle">
+<h2 class="sec2" id="outTitle">Decisions and changes</h2>
+<div class="stats obstats"><div class="stat"><b id="sPay">0</b><span>payments</span></div><div class="stat"><b id="sRef">0</b><span>refusals</span></div><div class="stat"><b id="sApp">0</b><span>approvals used</span></div><div class="stat"><b id="sSet">0</b><span>settings changes</span></div></div>
+<div class="card"><h2>Events <span class="filters" role="group" aria-label="Filter events"><button type="button" class="chip2 on" data-f="all" aria-pressed="true">All</button><button type="button" class="chip2" data-f="payment" aria-pressed="false">Payments</button><button type="button" class="chip2" data-f="refusal" aria-pressed="false">Refusals</button><button type="button" class="chip2" data-f="approval" aria-pressed="false">Approvals</button><button type="button" class="chip2" data-f="setup" aria-pressed="false">Settings</button></span></h2><div class="metaLine" id="meta"></div><div id="list"></div><button type="button" class="more" id="earlier" hidden>Load earlier blocks</button></div>
+</section>
+<aside class="sealnext" aria-label="Next step"><p><b>Using this with real money, a bank or a regulated workflow?</b> Paybound is the free, open reference. Seal is Aqta's product for teams whose agents act on real payments.</p><a class="obbtn" href="https://aqta.ai/seal" target="_blank" rel="noopener">Talk to us about Seal</a></aside>
+<footer><p><b>Paybound by Aqta, the open on-chain reference for Seal: security for AI agents that act.</b></p><p>Testnet only, test funds, not audited. A reference implementation, not a payment product.</p><p><a href="./">Paybound</a> · <a href="https://github.com/Aqta-ai/paybound" target="_blank" rel="noopener">Code</a> · <a href="https://github.com/Aqta-ai/paybound/blob/main/PROOF.md" target="_blank" rel="noopener">Proof</a> · <a href="https://aqta.ai/seal" target="_blank" rel="noopener">Seal by Aqta</a></p></footer>
+</main><script src="onboard/vault.js" type="module"></script></body></html>

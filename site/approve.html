@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Approve a payment · Paybound by Aqta</title>
+<meta name="description" content="Sign a Paybound payment approval in your wallet (EIP-712): recipient, token, amount, uses and expiry. Works on a phone. BNB Smart Chain testnet only, not audited.">
+<link rel="canonical" href="https://paybound.aqta.ai/approve.html">
+<link rel="icon" type="image/png" sizes="32x32" href="media/favicon-32.png"><link rel="apple-touch-icon" href="media/apple-touch-icon.png"><meta name="theme-color" content="#0E7C45">
+<link rel="stylesheet" href="styles.css"></head><body class="ob">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap"><a class="brand" href="./"><svg width="30" height="30" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#0E7C45"/><path d="M10 21V8h5.2a4.3 4.3 0 0 1 0 8.6H10" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="19.5" cy="20" r="2.1" fill="#8EE6B4"/></svg> Paybound</a><a class="byaqta" href="https://aqta.ai/seal" target="_blank" rel="noopener">by Aqta</a><div class="live"><span class="dot"></span><span class="lfull">BNB Smart Chain testnet only</span><span class="lshort">Testnet only</span></div></div></header>
+<main class="wrap" id="main">
+<nav class="obnav" aria-label="Try it with your own wallet"><a href="start.html" data-page="start.html"><span class="n">1</span>Deploy a vault</a><a href="approve.html" data-page="approve.html" aria-current="page"><span class="n">2</span>Approve a payment</a><a href="vault.html" data-page="vault.html"><span class="n">3</span>Watch the vault</a></nav>
+<h1 class="obh1">Approve one payment</h1>
+<p class="sub">You decide who gets paid, how much, how many times and until when. Your wallet signs it (EIP-712); the agent cannot change any of it. BNB Smart Chain testnet only, not audited.</p>
+<div class="obcard"><h2><span class="n">1</span>Connect the approver's wallet</h2><div id="wallet"></div></div>
+<form class="obcard obform" id="form" novalidate><h2><span class="n">2</span>The payment</h2>
+<div class="obgrid">
+<div class="f wide"><label for="vault">Vault address</label><input id="vault" name="vault" autocomplete="off" spellcheck="false" placeholder="0x…"><p class="hint" id="vaultState" aria-live="polite"></p></div>
+<div class="f wide"><label for="agent">Agent address</label><input id="agent" name="agent" autocomplete="off" spellcheck="false" placeholder="0x…"><p class="hint">Only this agent can use the approval.</p></div>
+<div class="f wide"><label for="recipient">Pay to (recipient)</label><input id="recipient" name="recipient" autocomplete="off" spellcheck="false" placeholder="0x…"><p class="hint">Check it character by character. A lookalike address is a different address, and the vault will refuse it.</p></div>
+<div class="f"><label for="tokenKind">Token</label><select id="tokenKind" name="tokenKind"><option value="native">Test BNB (native)</option><option value="erc20">A token contract</option></select></div>
+<div class="f" id="tokenAddrF" hidden><label for="token">Token contract address</label><input id="token" name="token" autocomplete="off" spellcheck="false" placeholder="0x…"></div>
+<div class="f" id="decF" hidden><label for="decimals">Token decimals</label><input id="decimals" name="decimals" inputmode="numeric" value="18"><p class="hint" id="decHint">Read from the token when you enter its address.</p></div>
+<div class="f"><label for="amount">Amount, at most</label><input id="amount" name="amount" inputmode="decimal" placeholder="0.01"></div>
+<div class="f"><label for="uses">Uses</label><input id="uses" name="uses" inputmode="numeric" value="1"><p class="hint">How many payments this approval allows.</p></div>
+<div class="f"><label for="expiry">Expires</label><input id="expiry" name="expiry" type="datetime-local"></div>
+</div>
+<button class="obbtn go" id="sign" type="submit" disabled>Sign approval</button>
+<div id="smsg" class="obmsg" role="status" aria-live="polite" hidden></div>
+</form>
+<section class="obcard result" id="result" hidden aria-labelledby="resTitle"><h2 id="resTitle">Signed approval</h2><p id="summary"></p><div class="obrow" id="resActions"></div><pre class="json" id="json" tabindex="0" aria-label="Signed approval JSON"></pre><p class="hint">Give this JSON to your agent. In TypeScript: <code>paymentTool({ wallet, client, approvals: [fromJson(text)] })</code>. Anyone holding it can only ask the vault for this exact payment.</p><div class="obrow" id="nextActions"></div></section>
+<aside class="sealnext" aria-label="Next step"><p><b>Using this with real money, a bank or a regulated workflow?</b> Paybound is the free, open reference. Seal is Aqta's product for teams whose agents act on real payments.</p><a class="obbtn" href="https://aqta.ai/seal" target="_blank" rel="noopener">Talk to us about Seal</a></aside>
+<footer><p><b>Paybound by Aqta, the open on-chain reference for Seal: security for AI agents that act.</b></p><p>Testnet only, test funds, not audited. A reference implementation, not a payment product.</p><p><a href="./">Paybound</a> · <a href="https://github.com/Aqta-ai/paybound" target="_blank" rel="noopener">Code</a> · <a href="https://github.com/Aqta-ai/paybound/blob/main/PROOF.md" target="_blank" rel="noopener">Proof</a> · <a href="https://aqta.ai/seal" target="_blank" rel="noopener">Seal by Aqta</a></p></footer>
+</main><script src="onboard/approve.js" type="module"></script></body></html>
