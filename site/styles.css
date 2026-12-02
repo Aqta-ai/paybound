@@ -286,3 +286,12 @@ header.top .live{margin-left:auto;white-space:nowrap}
 #wallet:not([hidden]){min-height:64px}
 @media(max-width:760px){#wallet:not([hidden]){min-height:100px}}
 @media(max-width:520px){#wallet:not([hidden]){min-height:144px}}
+
+/* copy cut 2026-12-02: three-step how, linked stats, single code card */
+.how{grid-template-columns:repeat(3,1fr)}.how b{display:flex;align-items:center;gap:8px}
+@media(max-width:760px){.how{grid-template-columns:1fr}}
+a.stat{display:block;text-decoration:none;color:inherit}a.stat:hover{border-color:#c9d1ce}a.stat:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+.verifyLine{margin:-16px 0 20px}
+.add .addCard{max-width:760px}
+.addLinks{display:flex;flex-wrap:wrap;gap:0 20px}.addCard .addLinks a{margin-top:0}
+.how .n{color:var(--g);font-size:12.5px}
