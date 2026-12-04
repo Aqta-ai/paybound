@@ -40,7 +40,7 @@ await vault.write.setAllowlistEnabled([true]);
 await vault.write.setRecipientAllowed([supplier, true]);
 
 const line = (s = "") => console.log(s);
-line("Agent spend guard demo (local chain, synthetic data)");
+line("Paybound agent demo (local chain, synthetic data)");
 line(`vault ${vault.address}  chain ${chainId}`);
 line(`policy: daily limit 20,000 tUSD, timelock above 10,000, two approvers above 10,000, allowlist on`);
 line();

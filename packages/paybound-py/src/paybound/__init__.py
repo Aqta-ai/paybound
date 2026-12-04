@@ -211,7 +211,7 @@ def format_result(result: dict[str, Any], request: dict[str, Any], approval: dic
     colour = "32" if paid else ("33" if status == "Queued" else "31")
     shown = f"\x1b[1;{colour}m{status}\x1b[0m" if _sys.stdout.isatty() and not os.environ.get("NO_COLOR") else status
     rule = "+" + "-" * (_W - 2) + "+"
-    head = f"| Spend Guard{' ' * (_W - 4 - len('Spend Guard') - len(status))}{shown} |"
+    head = f"| Paybound{' ' * (_W - 4 - len('Paybound') - len(status))}{shown} |"
     rows = [_line("Decision", REASON_TEXT.get(result["reason"], result["reason"])), _line("Code", result["reason"]),
             _line("Paid" if paid else "Tried to pay", f"{_amt(request['amount'], decimals)} to {_short(request['recipient'])}")]
     if approval:

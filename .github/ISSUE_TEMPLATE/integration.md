@@ -1,6 +1,6 @@
 ---
 name: Integration request
-about: Use Spend Guard with your agent, wallet or framework
+about: Use Paybound with your agent, wallet or framework
 labels: integration
 ---
 
@@ -8,4 +8,4 @@ labels: integration
 
 **What payments it makes** (supplier invoices, trades, API calls, payroll...)
 
-**What you need from Spend Guard**
+**What you need from Paybound**

@@ -57,7 +57,7 @@ export function formatResult(
   const status = paid ? "Paid" : result.outcome === "Queued" ? "Queued" : "Refused";
   const colour = paid ? "32" : result.outcome === "Queued" ? "33" : "31";
   const rule = "+" + "-".repeat(WIDTH - 2) + "+";
-  const title = "Spend Guard";
+  const title = "Paybound";
   const head = `| ${title}${" ".repeat(WIDTH - 4 - title.length - status.length)}${paint("1;" + colour, status)} |`;
   const rows = [
     line("Decision", REASON_TEXT[result.reason] ?? result.reason) + "",

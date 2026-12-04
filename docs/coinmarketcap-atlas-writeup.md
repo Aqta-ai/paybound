@@ -1,4 +1,4 @@
-# Seal Spend Guard: CoinMarketCap and Atlas write-up
+# Paybound: CoinMarketCap and Atlas write-up
 
 BNB Bangkok 2026, CoinMarketCap x Atlas Challenge. Team: Aqta. Contact: hello@aqta.ai.
 

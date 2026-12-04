@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Spend Guard in five minutes: an agent pays one approved invoice, and three
+// Paybound in five minutes: an agent pays one approved invoice, and three
 // attempts to stretch that approval are refused on chain.
 //
 //   npx hardhat node                      (or anvil; any local chain on :8545)

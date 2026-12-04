@@ -1,5 +1,5 @@
 {
-  "what": "Startup-track film run: real local AI agent (Qwen2.5 3B via Ollama) tricked by a fake 'supplier moved wallets' message; Spend Guard vault on BSC testnet refused it, paid the real invoice once, refused the replay.",
+  "what": "Startup-track film run: real local AI agent (Qwen2.5 3B via Ollama) tricked by a fake 'supplier moved wallets' message; Paybound vault on BSC testnet refused it, paid the real invoice once, refused the replay.",
   "network": "BSC testnet (chain 97)",
   "vault": "0x190d9e1a4d9193371aa7b884db61bd93e71ae146",
   "date": "2026-11-26",

@@ -2,7 +2,7 @@ vault 0xb7f8bc63bbcad18155201308c8f3540b07f84f5e holds 10,000 test USD
 
 A scam email changes the wallet
 +--------------------------------------------------------------------------+
-| Spend Guard                                                      Refused |
+| Paybound                                                         Refused |
 +--------------------------------------------------------------------------+
 | Decision        Recipient is not the one approved                        |
 | Code            RecipientMismatch                                        |
@@ -14,7 +14,7 @@ A scam email changes the wallet
 
 The agent asks for more
 +--------------------------------------------------------------------------+
-| Spend Guard                                                      Refused |
+| Paybound                                                         Refused |
 +--------------------------------------------------------------------------+
 | Decision        Amount is above the approval                             |
 | Code            AmountAboveApproval                                      |
@@ -26,7 +26,7 @@ The agent asks for more
 
 The real invoice
 +--------------------------------------------------------------------------+
-| Spend Guard                                                         Paid |
+| Paybound                                                            Paid |
 +--------------------------------------------------------------------------+
 | Decision        Matches the approval                                     |
 | Code            Ok                                                       |
@@ -38,7 +38,7 @@ The real invoice
 
 The same invoice again
 +--------------------------------------------------------------------------+
-| Spend Guard                                                      Refused |
+| Paybound                                                         Refused |
 +--------------------------------------------------------------------------+
 | Decision        Approval already used                                    |
 | Code            UsesExhausted                                            |

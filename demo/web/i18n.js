@@ -2,7 +2,7 @@
 // UI strings. Thai and Chinese text: NEEDS NATIVE REVIEW before any public use.
 window.I18N = {
   en: {
-    title: "Seal Spend Guard",
+    title: "Paybound",
     scenario: "Scenario",
     thReview: "Thai text: needs native review",
     step1: "New approval",
@@ -127,7 +127,7 @@ window.I18N = {
     byPhone: "อนุมัติบนโทรศัพท์โดย",
     byPasskey: "อนุมัติด้วย passkey (ลายนิ้วมือ ใบหน้า หรือรหัส PIN ของอุปกรณ์) ผู้อนุมัติ",
     byDemo: "อนุมัติโดยผู้ลงนามสาธิต",
-    title: "Seal Spend Guard",
+    title: "Paybound",
     scenario: "สถานการณ์",
     thReview: "ภาษาไทย: รอตรวจทานโดยเจ้าของภาษา (needs native review)",
     step1: "การอนุมัติใหม่",
@@ -265,7 +265,7 @@ window.I18N = {
 
   // Simplified Chinese. NEEDS NATIVE REVIEW before any public use.
   zh: {
-    title: "Seal Spend Guard",
+    title: "Paybound",
     scenario: "场景",
     thReview: "中文文本：需要母语人士审核",
     step1: "新的批准",

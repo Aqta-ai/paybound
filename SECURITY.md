@@ -1,6 +1,6 @@
 # Security
 
-Seal Spend Guard is a testnet build. Use it on BNB Smart Chain testnet (chain 97) or a local
+Paybound is a testnet build. Use it on BNB Smart Chain testnet (chain 97) or a local
 chain only. The contracts have not had an external audit. Do not deploy them to mainnet or use
 them with real funds.
 

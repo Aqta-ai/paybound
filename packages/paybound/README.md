@@ -28,7 +28,7 @@ vault 0x… holds 10,000 test USD
 
 A scam email changes the wallet
 +--------------------------------------------------------------------------+
-| Spend Guard                                                      Refused |
+| Paybound                                                         Refused |
 +--------------------------------------------------------------------------+
 | Decision        Recipient is not the one approved                        |
 | Code            RecipientMismatch                                        |
@@ -40,7 +40,7 @@ A scam email changes the wallet
 
 The agent asks for more
 +--------------------------------------------------------------------------+
-| Spend Guard                                                      Refused |
+| Paybound                                                         Refused |
 +--------------------------------------------------------------------------+
 | Decision        Amount is above the approval                             |
 | Code            AmountAboveApproval                                      |
