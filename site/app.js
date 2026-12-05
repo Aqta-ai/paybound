@@ -60,7 +60,7 @@ document.addEventListener("click",async(evt)=>{const b=evt.target.closest(".btn.
  let log;try{const p=await fetch("/api/proof?id="+encodeURIComponent(r.record.action_id)).then(x=>x.json());log=Number.isInteger(p.leaf_index)&&Number.isInteger(p.tree_size)?[tick(true)," Seal's public log reports leaf "+p.leaf_index.toLocaleString()+" of "+p.tree_size.toLocaleString()+" (read through this site's proxy; the inclusion proof is not verified here)"]:[tick(false)," The log reports no leaf for this record"]}catch{log=["Log unavailable right now"]}
  const vOut=String(r.args.vault_outcome||""),vReason=String(r.args.vault_reason||"");
  el.replaceChildren(
-  h("p",{class:"verdictLine"},h("b",null,"Vault verdict: "),h("span",{class:vOut==="Executed"?"ok":"bad"},vOut==="Executed"?"Paid":(vOut||"unknown")),vOut==="Executed"?" (signed as Executed)":vReason?", "+vReason:""," · ",h("b",null,"Seal outcome: "),String(r.record.outcome)," (record accepted)"),
+  h("p",{class:"verdictLine"},h("b",null,"Vault verdict: "),h("span",{class:vOut==="Executed"?"ok":"bad"},vOut==="Executed"?"Paid":(vOut||"unknown")),vOut==="Executed"?" (signed as Executed)":vReason?", "+vReason:""," · ",h("b",null,"Seal: "),"recorded the vault's decision after it happened (signed record, written once the transaction was on chain)"),
   h("ul",null,
    h("li",null,tick(txOk)," The record names this exact transaction"),
    h("li",null,tick(hashOk)," SHA-256 of the record's arguments matches its signed hash (computed in your browser)"),
