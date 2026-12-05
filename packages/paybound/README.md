@@ -14,14 +14,23 @@ Paybound by Aqta, the open on-chain reference for Seal: security for AI agents t
 
 A person approves one exact payment: this recipient, this amount, this many uses, until this time. The agent can then pay on its own, but the vault contract pays only what was approved. Anything else is refused on chain, and the refusal is a public event that records the approval used, the agent, the attempted recipient, the amount and the reason. No money moves on a refusal.
 
-Works on BSC testnet (chain 97) and local chains. Mainnet is refused on purpose until audited.
+Works on BSC testnet (chain 97) and local chains. The package needs Node.js 18 or later; working in the repository needs 22 or later. Mainnet is refused on purpose until audited.
 
 ```sh
 npm install paybound viem
 ```
 
 
-What you see when you run the quickstart ([examples/quickstart](examples/)):
+## Five minutes to a refusal
+
+The quickstart ships inside the package. Start a local chain in another terminal (`anvil` from [Foundry](https://getfoundry.sh), or `npx hardhat node` inside a clone of the repository), then:
+
+```sh
+npm install paybound viem
+node node_modules/paybound/examples/quickstart.mjs
+```
+
+It deploys a test stablecoin and a vault, funds the vault, signs one approval and tries four payments. What you see:
 
 ```text
 vault 0x… holds 10,000 test USD
@@ -53,7 +62,9 @@ The agent asks for more
 The real invoice
 ```
 
-## Thirty-second example
+## Thirty-second example (BSC testnet)
+
+Save as `example.mjs` (ES modules, top-level `await`). Needs funded testnet keys in `OWNER_KEY`, `APPROVER_KEY` and `AGENT_KEY`; for a local run use the quickstart above.
 
 ```js
 import { createPublicClient, createWalletClient, http, parseUnits } from "viem";
@@ -72,11 +83,12 @@ const vault = await deployVault(owner, client, {
   approvers: [approver.account.address],
   agents: [agent.account.address],
 });
-// Fund the vault with the stablecoin or BNB the agent may spend.
+// Fund the vault with the stablecoin or BNB the agent may spend, or the payment below
+// is refused as InsufficientBalance instead of executing.
 
 // 2. A person approves one exact payment.
 const approval = newApproval({ agent: agent.account.address, token: "0xStablecoin", recipient: "0xSupplier", amount: parseUnits("3400", 18) });
-const signed = { approval, signatures: [await signApproval(approver, vault, 97, approval)] };
+const signed = { approval, signatures: [await signApproval(approver, vault, await client.getChainId(), approval)] };
 
 // 3. The agent pays. A tricked agent asking for another wallet is refused on chain.
 await submit(agent, client, vault, signed, { ...requestFor(approval), recipient: "0xScammer" }); // { outcome: "Refused", reason: "RecipientMismatch" }
@@ -103,11 +115,13 @@ Callers that are not registered agents are rejected outright (the transaction re
 ## API
 
 - `deployVault(wallet, client, setup)`: deploy and configure a vault; returns its address.
-- `newApproval({ agent, token, recipient, amount, maxUses?, cap?, validForSeconds? })`: build an approval.
-- `signApproval(wallet, vault, chainId, approval)`: an approver signs it (EIP-712; any viem wallet, including injected or hardware).
+- `newApproval({ agent, token?, recipient, amount, maxUses?, cap?, validForSeconds? })`: build an approval. Omitting `token` means the chain's native coin.
+- `signApproval(wallet, vault, chainId, approval)`: an approver signs it (EIP-712; any viem wallet, including injected or hardware). Pass the id of the chain the vault is on (`await client.getChainId()`); a wrong id makes the vault refuse with `BadSignature`.
 - `checkRequest(client, vault, caller, signed, request)`: dry run; returns the reason a request would be refused, or `"Ok"`.
 - `submit(wallet, client, vault, signed, request)`: the agent asks the vault to pay; returns `{ outcome, reason, txHash }`.
 - `readLog(client, vault)`: every approval, payment and refusal event, decoded.
+- `printResult(result, request, approval)`: print a decision as the card shown above.
+- `testTokenAbi`, `testTokenBytecode`: a mintable test stablecoin for local runs (used by the quickstart).
 - `spendGuardVaultAbi`, `spendGuardVaultBytecode`, `approvalDigest`, `REASONS`.
 
 ## Command line

@@ -18,19 +18,33 @@ A person approves one exact payment; the vault pays only that and records every 
 pip install paybound
 ```
 
+**Five minutes to a refusal.** Start a local chain in another terminal (`anvil` from [Foundry](https://getfoundry.sh), or `npx hardhat node` inside a clone of the repository). Download [`examples/quickstart.py`](https://github.com/Aqta-ai/paybound/blob/main/packages/paybound-py/examples/quickstart.py) and run:
+
+```sh
+python quickstart.py
+```
+
+It deploys a test stablecoin and a vault, funds the vault, signs one approval and tries four payments (output below).
+
+The core calls, as used in that script:
+
 ```python
-from web3 import Web3
+from eth_account import Account
 from paybound import deploy_vault, new_approval, sign_approval, submit, request_for
 
-w3 = Web3(Web3.HTTPProvider("https://data-seed-prebsc-1-s1.bnbchain.org:8545"))  # BSC testnet
-vault = deploy_vault(w3, OWNER_KEY, guardian=GUARDIAN, approvers=[APPROVER], agents=[AGENT])
-approval = new_approval(agent=AGENT, token=STABLECOIN, recipient=SUPPLIER, amount=3400 * 10**18)
-signed = {"approval": approval, "signatures": [sign_approval(APPROVER_KEY, vault, 97, approval)]}
+# OWNER_KEY, APPROVER_KEY, AGENT_KEY are private keys; GUARDIAN is an address.
+addr = lambda key: Account.from_key(key).address
+vault = deploy_vault(w3, OWNER_KEY, GUARDIAN, [addr(APPROVER_KEY)], [addr(AGENT_KEY)])
+# Fund the vault with what the agent may spend; omit token= to use the native coin.
+approval = new_approval(addr(AGENT_KEY), SUPPLIER, 3400 * 10**18)
+signed = {"approval": approval, "signatures": [sign_approval(APPROVER_KEY, vault, w3.eth.chain_id, approval)]}
 
 submit(w3, AGENT_KEY, vault, signed, {**request_for(approval), "recipient": SCAMMER})  # Refused: RecipientMismatch
 submit(w3, AGENT_KEY, vault, signed, request_for(approval))                            # Executed
 submit(w3, AGENT_KEY, vault, signed, request_for(approval))                            # Refused: UsesExhausted
 ```
+
+Use the chain id of the chain you are on (`w3.eth.chain_id`); a wrong one makes every approval fail as `BadSignature`.
 
 Also: `approval_digest`, `check_request` (dry run), `read_log`, `REASONS`.
 
@@ -38,7 +52,7 @@ Command line (read-only): `paybound --help`, and `paybound log --vault 0x.. --rp
 
 BSC testnet (97) and local chains only. Testnet software, not audited; a reference implementation, not a payment product. Proof of every testnet run: [PROOF.md](https://github.com/Aqta-ai/paybound/blob/main/PROOF.md). Apache-2.0. Built by Aqta, [aqta.ai/seal](https://aqta.ai/seal).
 
-What you see when you run the quickstart ([examples/quickstart](examples/)):
+What you see when you run the quickstart:
 
 ```text
 vault 0x… holds 10,000 test USD
