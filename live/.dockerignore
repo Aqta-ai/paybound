@@ -1,0 +1,18 @@
+# Used as the .dockerignore at the top of the staged build context (see RUNBOOK.md).
+# Deny everything, then admit what live/run-once.ts needs. Env files never enter.
+**
+!Dockerfile
+!package.json
+!package-lock.json
+!tsconfig.json
+!agent/
+!agent/*.ts
+!sdk/
+!sdk/*.ts
+!live/
+!live/*.ts
+!deployments/
+!deployments/*.json
+**/.env
+**/.env.*
+**/*.test.ts

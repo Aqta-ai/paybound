@@ -1,1 +1,3 @@
 node_modules
+# Local page development data (atlas.html?sample=1 on localhost). Never deployed.
+samples

@@ -6,6 +6,7 @@ types/
 .env
 .env.*
 !.env.example
+!live/.env.live.example
 deployments/*.local.json
 approvals/*.json
 !approvals/example.json

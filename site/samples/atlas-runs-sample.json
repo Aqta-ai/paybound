@@ -1,0 +1,884 @@
+[
+  {
+    "run_id": "2026-12-06T13:17:06.000Z-sample7",
+    "started_at": "2026-12-06T13:17:06.000Z",
+    "finished_at": "2026-12-06T13:17:20.000Z",
+    "network": {
+      "payment_chain_id": 97,
+      "price_chain_id": 56
+    },
+    "atlas": null,
+    "atlas_error": "Atlas RPC block time is out of range",
+    "cmc": {
+      "source": "CoinMarketCap",
+      "symbol": "USDT",
+      "price": 0.99862,
+      "lastUpdated": "2026-12-06T13:16:00.000Z"
+    },
+    "cmc_error": null,
+    "decision": {
+      "action": "hold",
+      "reason": "atlas_unreadable",
+      "detail": "The Atlas USDT/USD price could not be read, so the payment is held."
+    },
+    "approval": null,
+    "vault": {
+      "status": "not_sent",
+      "reason": "",
+      "tx": null,
+      "block": null
+    },
+    "seal_authorize": null,
+    "seal_outcome": null,
+    "seal_hold": {
+      "tool": "bnb.vault.atlas_live_run.hold",
+      "args": {
+        "chain_id_payment": "97",
+        "chain_id_price": "56",
+        "run_id": "2026-12-06T13:17:06.000Z-sample7",
+        "atlas_feed": "",
+        "atlas_block": "",
+        "atlas_block_hash": "",
+        "atlas_round": "",
+        "atlas_answer": "",
+        "atlas_decimals": "",
+        "atlas_last_updated": "",
+        "atlas_error": "Atlas RPC block time is out of range",
+        "cmc_price": "0.998620",
+        "cmc_last_updated": "2026-12-06T13:16:00.000Z",
+        "decision": "hold",
+        "hold_reason": "atlas_unreadable",
+        "decision_detail": "The Atlas USDT/USD price could not be read, so the payment is held.",
+        "labels": [
+          "sample",
+          "sample data, not a real run",
+          "testnet payment",
+          "test token"
+        ]
+      },
+      "error": null,
+      "ref": {
+        "action_id": "00000000-0000-0000-0000-000000000010",
+        "args_hash": "8ed66ca28adec1dc2f4835ec894bdb9d4fb64012394d9cb8704a1c9598f7bcdc",
+        "outcome": "ALLOWED",
+        "record": {
+          "v": "action-1",
+          "action_id": "00000000-0000-0000-0000-000000000010",
+          "org_id": "00000000-0000-0000-0000-000000000000",
+          "session_id": "",
+          "intent_hash": "",
+          "agent": "paybound-live/1.0",
+          "tool": "bnb.vault.atlas_live_run.hold",
+          "args_hash": "8ed66ca28adec1dc2f4835ec894bdb9d4fb64012394d9cb8704a1c9598f7bcdc",
+          "outcome": "ALLOWED",
+          "policy_applied": [],
+          "timestamp": "2026-12-06T13:17:20.000Z",
+          "public_key": "sample-not-a-real-key",
+          "signature": "sample-not-a-real-signature"
+        }
+      }
+    },
+    "labels": [
+      "sample",
+      "sample data, not a real run",
+      "testnet payment",
+      "test token"
+    ]
+  },
+  {
+    "run_id": "2026-12-06T12:44:30.000Z-sample6",
+    "started_at": "2026-12-06T12:44:30.000Z",
+    "finished_at": "2026-12-06T12:44:44.000Z",
+    "network": {
+      "payment_chain_id": 97,
+      "price_chain_id": 56
+    },
+    "atlas": {
+      "source": "Atlas",
+      "symbol": "USDT",
+      "price": 0.99868,
+      "lastUpdated": "2026-12-06T11:41:10.000Z",
+      "chainId": 56,
+      "feed": "0x9fc000fc9c17578b49853278a517e357201d01e4",
+      "block": "70000600",
+      "blockHash": "0x0000000000000000000000000000000000000000000000000000000000000006",
+      "round": "1206",
+      "answer": "998680000000000000",
+      "decimals": 18
+    },
+    "atlas_error": null,
+    "cmc": {
+      "source": "CoinMarketCap",
+      "symbol": "USDT",
+      "price": 0.99858,
+      "lastUpdated": "2026-12-06T12:43:00.000Z"
+    },
+    "cmc_error": null,
+    "decision": {
+      "action": "pay",
+      "reason": "none",
+      "detail": "Atlas 0.99868, CoinMarketCap 0.99858, gap 0.00010, within the 0.00500 limit and the 0.01000 peg tolerance."
+    },
+    "approval": {
+      "invoice_ref": "atlas-live-2026-12-06T12Z",
+      "digest": "0x3088ac7f04b451909199205adc3fcffea702a1a2021297ed1d2de72433a45fbd",
+      "signer": "0x00000000000000000000000000000000000000a2",
+      "signer_kind": "scripted testnet approver key",
+      "payee": "0x00000000000000000000000000000000000000a3",
+      "amount": "100",
+      "token": "0x3B6875DaC9C9a42958f63cd541F8f410fB777595",
+      "vault": "0x190d9E1a4D9193371Aa7b884Db61Bd93E71aE146"
+    },
+    "vault": {
+      "status": "refused",
+      "reason": "UsesExhausted",
+      "tx": "0x0000000000000000000000000000000000000000000000000000000000000016",
+      "block": "70000613"
+    },
+    "seal_authorize": {
+      "tool": "bnb.vault.atlas_live_run.authorize",
+      "args": {
+        "chain_id_payment": "97",
+        "chain_id_price": "56",
+        "run_id": "2026-12-06T12:44:30.000Z-sample6",
+        "atlas_feed": "0x9fc000fc9c17578b49853278a517e357201d01e4",
+        "atlas_block": "70000600",
+        "atlas_block_hash": "0x0000000000000000000000000000000000000000000000000000000000000006",
+        "atlas_round": "1206",
+        "atlas_answer": "998680000000000000",
+        "atlas_decimals": "18",
+        "atlas_last_updated": "2026-12-06T11:41:10.000Z",
+        "atlas_error": "",
+        "cmc_price": "0.998580",
+        "cmc_last_updated": "2026-12-06T12:43:00.000Z",
+        "decision": "pay",
+        "hold_reason": "none",
+        "decision_detail": "Atlas 0.99868, CoinMarketCap 0.99858, gap 0.00010, within the 0.00500 limit and the 0.01000 peg tolerance.",
+        "labels": [
+          "sample",
+          "sample data, not a real run",
+          "testnet payment",
+          "test token",
+          "scripted testnet approver"
+        ],
+        "invoice_ref": "atlas-live-2026-12-06T12Z",
+        "approval_digest": "0x3088ac7f04b451909199205adc3fcffea702a1a2021297ed1d2de72433a45fbd",
+        "approval_signer": "0x00000000000000000000000000000000000000a2",
+        "approval_signer_kind": "scripted testnet approver key",
+        "payee": "0x00000000000000000000000000000000000000a3",
+        "amount": "100",
+        "token": "0x3b6875dac9c9a42958f63cd541f8f410fb777595",
+        "vault": "0x190d9e1a4d9193371aa7b884db61bd93e71ae146"
+      },
+      "error": null,
+      "ref": {
+        "action_id": "00000000-0000-0000-0000-000000000008",
+        "args_hash": "523797c80dcc9d2eb3385fad91ae6029f4ef0740f8e8a6c41d76ce4c02e65653",
+        "outcome": "ALLOWED",
+        "record": {
+          "v": "action-1",
+          "action_id": "00000000-0000-0000-0000-000000000008",
+          "org_id": "00000000-0000-0000-0000-000000000000",
+          "session_id": "",
+          "intent_hash": "",
+          "agent": "paybound-live/1.0",
+          "tool": "bnb.vault.atlas_live_run.authorize",
+          "args_hash": "523797c80dcc9d2eb3385fad91ae6029f4ef0740f8e8a6c41d76ce4c02e65653",
+          "outcome": "ALLOWED",
+          "policy_applied": [],
+          "timestamp": "2026-12-06T12:44:30.000Z",
+          "public_key": "sample-not-a-real-key",
+          "signature": "sample-not-a-real-signature"
+        }
+      }
+    },
+    "seal_outcome": {
+      "tool": "bnb.vault.atlas_live_run.outcome",
+      "args": {
+        "chain_id_payment": "97",
+        "run_id": "2026-12-06T12:44:30.000Z-sample6",
+        "invoice_ref": "atlas-live-2026-12-06T12Z",
+        "authorize_action_id": "00000000-0000-0000-0000-000000000008",
+        "vault_status": "refused",
+        "vault_reason": "UsesExhausted",
+        "vault_tx": "0x0000000000000000000000000000000000000000000000000000000000000016",
+        "vault_block": "70000613"
+      },
+      "error": null,
+      "ref": {
+        "action_id": "00000000-0000-0000-0000-000000000009",
+        "args_hash": "2f8d5cdd89751dc6f3696f546d3fcd1937500792efbccc43631e4197bf93a0a6",
+        "outcome": "ALLOWED",
+        "record": {
+          "v": "action-1",
+          "action_id": "00000000-0000-0000-0000-000000000009",
+          "org_id": "00000000-0000-0000-0000-000000000000",
+          "session_id": "",
+          "intent_hash": "",
+          "agent": "paybound-live/1.0",
+          "tool": "bnb.vault.atlas_live_run.outcome",
+          "args_hash": "2f8d5cdd89751dc6f3696f546d3fcd1937500792efbccc43631e4197bf93a0a6",
+          "outcome": "ALLOWED",
+          "policy_applied": [],
+          "timestamp": "2026-12-06T12:44:44.000Z",
+          "public_key": "sample-not-a-real-key",
+          "signature": "sample-not-a-real-signature"
+        }
+      }
+    },
+    "seal_hold": null,
+    "labels": [
+      "sample",
+      "sample data, not a real run",
+      "testnet payment",
+      "test token",
+      "scripted testnet approver"
+    ]
+  },
+  {
+    "run_id": "2026-12-06T12:17:04.000Z-sample5",
+    "started_at": "2026-12-06T12:17:04.000Z",
+    "finished_at": "2026-12-06T12:17:18.000Z",
+    "network": {
+      "payment_chain_id": 97,
+      "price_chain_id": 56
+    },
+    "atlas": {
+      "source": "Atlas",
+      "symbol": "USDT",
+      "price": 0.99868,
+      "lastUpdated": "2026-12-06T11:41:10.000Z",
+      "chainId": 56,
+      "feed": "0x9fc000fc9c17578b49853278a517e357201d01e4",
+      "block": "70000500",
+      "blockHash": "0x0000000000000000000000000000000000000000000000000000000000000005",
+      "round": "1205",
+      "answer": "998680000000000000",
+      "decimals": 18
+    },
+    "atlas_error": null,
+    "cmc": {
+      "source": "CoinMarketCap",
+      "symbol": "USDT",
+      "price": 0.99859,
+      "lastUpdated": "2026-12-06T12:16:00.000Z"
+    },
+    "cmc_error": null,
+    "decision": {
+      "action": "pay",
+      "reason": "none",
+      "detail": "Atlas 0.99868, CoinMarketCap 0.99859, gap 0.00009, within the 0.00500 limit and the 0.01000 peg tolerance."
+    },
+    "approval": {
+      "invoice_ref": "atlas-live-2026-12-06T12Z",
+      "digest": "0x3088ac7f04b451909199205adc3fcffea702a1a2021297ed1d2de72433a45fbd",
+      "signer": "0x00000000000000000000000000000000000000a2",
+      "signer_kind": "scripted testnet approver key",
+      "payee": "0x00000000000000000000000000000000000000a3",
+      "amount": "100",
+      "token": "0x3B6875DaC9C9a42958f63cd541F8f410fB777595",
+      "vault": "0x190d9E1a4D9193371Aa7b884Db61Bd93E71aE146"
+    },
+    "vault": {
+      "status": "paid",
+      "reason": "",
+      "tx": "0x0000000000000000000000000000000000000000000000000000000000000015",
+      "block": "70000513"
+    },
+    "seal_authorize": {
+      "tool": "bnb.vault.atlas_live_run.authorize",
+      "args": {
+        "chain_id_payment": "97",
+        "chain_id_price": "56",
+        "run_id": "2026-12-06T12:17:04.000Z-sample5",
+        "atlas_feed": "0x9fc000fc9c17578b49853278a517e357201d01e4",
+        "atlas_block": "70000500",
+        "atlas_block_hash": "0x0000000000000000000000000000000000000000000000000000000000000005",
+        "atlas_round": "1205",
+        "atlas_answer": "998680000000000000",
+        "atlas_decimals": "18",
+        "atlas_last_updated": "2026-12-06T11:41:10.000Z",
+        "atlas_error": "",
+        "cmc_price": "0.998590",
+        "cmc_last_updated": "2026-12-06T12:16:00.000Z",
+        "decision": "pay",
+        "hold_reason": "none",
+        "decision_detail": "Atlas 0.99868, CoinMarketCap 0.99859, gap 0.00009, within the 0.00500 limit and the 0.01000 peg tolerance.",
+        "labels": [
+          "sample",
+          "sample data, not a real run",
+          "testnet payment",
+          "test token",
+          "scripted testnet approver"
+        ],
+        "invoice_ref": "atlas-live-2026-12-06T12Z",
+        "approval_digest": "0x3088ac7f04b451909199205adc3fcffea702a1a2021297ed1d2de72433a45fbd",
+        "approval_signer": "0x00000000000000000000000000000000000000a2",
+        "approval_signer_kind": "scripted testnet approver key",
+        "payee": "0x00000000000000000000000000000000000000a3",
+        "amount": "100",
+        "token": "0x3b6875dac9c9a42958f63cd541f8f410fb777595",
+        "vault": "0x190d9e1a4d9193371aa7b884db61bd93e71ae146"
+      },
+      "error": null,
+      "ref": {
+        "action_id": "00000000-0000-0000-0000-000000000006",
+        "args_hash": "6bcdae8fbcd9aa1fd5d816b0f039aa03f08bb60993affdaf715f0fe83ec6dbf6",
+        "outcome": "ALLOWED",
+        "record": {
+          "v": "action-1",
+          "action_id": "00000000-0000-0000-0000-000000000006",
+          "org_id": "00000000-0000-0000-0000-000000000000",
+          "session_id": "",
+          "intent_hash": "",
+          "agent": "paybound-live/1.0",
+          "tool": "bnb.vault.atlas_live_run.authorize",
+          "args_hash": "6bcdae8fbcd9aa1fd5d816b0f039aa03f08bb60993affdaf715f0fe83ec6dbf6",
+          "outcome": "ALLOWED",
+          "policy_applied": [],
+          "timestamp": "2026-12-06T12:17:04.000Z",
+          "public_key": "sample-not-a-real-key",
+          "signature": "sample-not-a-real-signature"
+        }
+      }
+    },
+    "seal_outcome": {
+      "tool": "bnb.vault.atlas_live_run.outcome",
+      "args": {
+        "chain_id_payment": "97",
+        "run_id": "2026-12-06T12:17:04.000Z-sample5",
+        "invoice_ref": "atlas-live-2026-12-06T12Z",
+        "authorize_action_id": "00000000-0000-0000-0000-000000000006",
+        "vault_status": "paid",
+        "vault_reason": "",
+        "vault_tx": "0x0000000000000000000000000000000000000000000000000000000000000015",
+        "vault_block": "70000513"
+      },
+      "error": null,
+      "ref": {
+        "action_id": "00000000-0000-0000-0000-000000000007",
+        "args_hash": "b975a47f41b050a243f2078bfc7528835fef9bdb0902553e5ea0c09e1a16e243",
+        "outcome": "ALLOWED",
+        "record": {
+          "v": "action-1",
+          "action_id": "00000000-0000-0000-0000-000000000007",
+          "org_id": "00000000-0000-0000-0000-000000000000",
+          "session_id": "",
+          "intent_hash": "",
+          "agent": "paybound-live/1.0",
+          "tool": "bnb.vault.atlas_live_run.outcome",
+          "args_hash": "b975a47f41b050a243f2078bfc7528835fef9bdb0902553e5ea0c09e1a16e243",
+          "outcome": "ALLOWED",
+          "policy_applied": [],
+          "timestamp": "2026-12-06T12:17:18.000Z",
+          "public_key": "sample-not-a-real-key",
+          "signature": "sample-not-a-real-signature"
+        }
+      }
+    },
+    "seal_hold": null,
+    "labels": [
+      "sample",
+      "sample data, not a real run",
+      "testnet payment",
+      "test token",
+      "scripted testnet approver"
+    ]
+  },
+  {
+    "run_id": "2026-12-06T11:17:02.000Z-sample4",
+    "started_at": "2026-12-06T11:17:02.000Z",
+    "finished_at": "2026-12-06T11:17:16.000Z",
+    "network": {
+      "payment_chain_id": 97,
+      "price_chain_id": 56
+    },
+    "atlas": {
+      "source": "Atlas",
+      "symbol": "USDT",
+      "price": 0.99868,
+      "lastUpdated": "2026-12-06T10:41:10.000Z",
+      "chainId": 56,
+      "feed": "0x9fc000fc9c17578b49853278a517e357201d01e4",
+      "block": "70000400",
+      "blockHash": "0x0000000000000000000000000000000000000000000000000000000000000004",
+      "round": "1204",
+      "answer": "998680000000000000",
+      "decimals": 18
+    },
+    "atlas_error": null,
+    "cmc": {
+      "source": "CoinMarketCap",
+      "symbol": "USDT",
+      "price": 0.9986,
+      "lastUpdated": "2026-12-06T11:16:00.000Z"
+    },
+    "cmc_error": null,
+    "decision": {
+      "action": "pay",
+      "reason": "none",
+      "detail": "Atlas 0.99868, CoinMarketCap 0.99860, gap 0.00008, within the 0.00500 limit and the 0.01000 peg tolerance."
+    },
+    "approval": {
+      "invoice_ref": "atlas-live-2026-12-06T11Z",
+      "digest": "0xf77cb0a28d0f0e570f663da8241e1f52856b369044efc9058d65201d908b5c22",
+      "signer": "0x00000000000000000000000000000000000000a2",
+      "signer_kind": "scripted testnet approver key",
+      "payee": "0x00000000000000000000000000000000000000a3",
+      "amount": "100",
+      "token": "0x3B6875DaC9C9a42958f63cd541F8f410fB777595",
+      "vault": "0x190d9E1a4D9193371Aa7b884Db61Bd93E71aE146"
+    },
+    "vault": {
+      "status": "not_sent",
+      "reason": "Seal unavailable",
+      "tx": null,
+      "block": null
+    },
+    "seal_authorize": {
+      "tool": "bnb.vault.atlas_live_run.authorize",
+      "args": {
+        "chain_id_payment": "97",
+        "chain_id_price": "56",
+        "run_id": "2026-12-06T11:17:02.000Z-sample4",
+        "atlas_feed": "0x9fc000fc9c17578b49853278a517e357201d01e4",
+        "atlas_block": "70000400",
+        "atlas_block_hash": "0x0000000000000000000000000000000000000000000000000000000000000004",
+        "atlas_round": "1204",
+        "atlas_answer": "998680000000000000",
+        "atlas_decimals": "18",
+        "atlas_last_updated": "2026-12-06T10:41:10.000Z",
+        "atlas_error": "",
+        "cmc_price": "0.998600",
+        "cmc_last_updated": "2026-12-06T11:16:00.000Z",
+        "decision": "pay",
+        "hold_reason": "none",
+        "decision_detail": "Atlas 0.99868, CoinMarketCap 0.99860, gap 0.00008, within the 0.00500 limit and the 0.01000 peg tolerance.",
+        "labels": [
+          "sample",
+          "sample data, not a real run",
+          "testnet payment",
+          "test token",
+          "scripted testnet approver"
+        ],
+        "invoice_ref": "atlas-live-2026-12-06T11Z",
+        "approval_digest": "0xf77cb0a28d0f0e570f663da8241e1f52856b369044efc9058d65201d908b5c22",
+        "approval_signer": "0x00000000000000000000000000000000000000a2",
+        "approval_signer_kind": "scripted testnet approver key",
+        "payee": "0x00000000000000000000000000000000000000a3",
+        "amount": "100",
+        "token": "0x3b6875dac9c9a42958f63cd541f8f410fb777595",
+        "vault": "0x190d9e1a4d9193371aa7b884db61bd93e71ae146"
+      },
+      "ref": null,
+      "error": "The operation was aborted due to timeout"
+    },
+    "seal_outcome": null,
+    "seal_hold": null,
+    "labels": [
+      "sample",
+      "sample data, not a real run",
+      "testnet payment",
+      "test token",
+      "scripted testnet approver"
+    ]
+  },
+  {
+    "run_id": "2026-12-06T10:17:05.000Z-sample3",
+    "started_at": "2026-12-06T10:17:05.000Z",
+    "finished_at": "2026-12-06T10:17:19.000Z",
+    "network": {
+      "payment_chain_id": 97,
+      "price_chain_id": 56
+    },
+    "atlas": {
+      "source": "Atlas",
+      "symbol": "USDT",
+      "price": 0.99868,
+      "lastUpdated": "2026-12-06T09:41:10.000Z",
+      "chainId": 56,
+      "feed": "0x9fc000fc9c17578b49853278a517e357201d01e4",
+      "block": "70000300",
+      "blockHash": "0x0000000000000000000000000000000000000000000000000000000000000003",
+      "round": "1203",
+      "answer": "998680000000000000",
+      "decimals": 18
+    },
+    "atlas_error": null,
+    "cmc": {
+      "source": "CoinMarketCap",
+      "symbol": "USDT",
+      "price": 0.99861,
+      "lastUpdated": "2026-12-06T10:16:00.000Z"
+    },
+    "cmc_error": null,
+    "decision": {
+      "action": "pay",
+      "reason": "none",
+      "detail": "Atlas 0.99868, CoinMarketCap 0.99861, gap 0.00007, within the 0.00500 limit and the 0.01000 peg tolerance."
+    },
+    "approval": {
+      "invoice_ref": "atlas-live-2026-12-06T10Z",
+      "digest": "0x61af1c14412ae8b8c85de8a3d9ddec4d64636a7f5e08348570f7efc70dc03185",
+      "signer": "0x00000000000000000000000000000000000000a2",
+      "signer_kind": "scripted testnet approver key",
+      "payee": "0x00000000000000000000000000000000000000a3",
+      "amount": "100",
+      "token": "0x3B6875DaC9C9a42958f63cd541F8f410fB777595",
+      "vault": "0x190d9E1a4D9193371Aa7b884Db61Bd93E71aE146"
+    },
+    "vault": {
+      "status": "not_sent",
+      "reason": "Seal refused",
+      "tx": null,
+      "block": null
+    },
+    "seal_authorize": {
+      "tool": "bnb.vault.atlas_live_run.authorize",
+      "args": {
+        "chain_id_payment": "97",
+        "chain_id_price": "56",
+        "run_id": "2026-12-06T10:17:05.000Z-sample3",
+        "atlas_feed": "0x9fc000fc9c17578b49853278a517e357201d01e4",
+        "atlas_block": "70000300",
+        "atlas_block_hash": "0x0000000000000000000000000000000000000000000000000000000000000003",
+        "atlas_round": "1203",
+        "atlas_answer": "998680000000000000",
+        "atlas_decimals": "18",
+        "atlas_last_updated": "2026-12-06T09:41:10.000Z",
+        "atlas_error": "",
+        "cmc_price": "0.998610",
+        "cmc_last_updated": "2026-12-06T10:16:00.000Z",
+        "decision": "pay",
+        "hold_reason": "none",
+        "decision_detail": "Atlas 0.99868, CoinMarketCap 0.99861, gap 0.00007, within the 0.00500 limit and the 0.01000 peg tolerance.",
+        "labels": [
+          "sample",
+          "sample data, not a real run",
+          "testnet payment",
+          "test token",
+          "scripted testnet approver"
+        ],
+        "invoice_ref": "atlas-live-2026-12-06T10Z",
+        "approval_digest": "0x61af1c14412ae8b8c85de8a3d9ddec4d64636a7f5e08348570f7efc70dc03185",
+        "approval_signer": "0x00000000000000000000000000000000000000a2",
+        "approval_signer_kind": "scripted testnet approver key",
+        "payee": "0x00000000000000000000000000000000000000a3",
+        "amount": "100",
+        "token": "0x3b6875dac9c9a42958f63cd541f8f410fb777595",
+        "vault": "0x190d9e1a4d9193371aa7b884db61bd93e71ae146"
+      },
+      "error": null,
+      "ref": {
+        "action_id": "00000000-0000-0000-0000-000000000004",
+        "args_hash": "6ef95a249141b86492d9ed91d65c6a8ee870e87cd3cba1868739e6cdd3ebe88b",
+        "outcome": "BLOCKED",
+        "record": {
+          "v": "action-1",
+          "action_id": "00000000-0000-0000-0000-000000000004",
+          "org_id": "00000000-0000-0000-0000-000000000000",
+          "session_id": "",
+          "intent_hash": "",
+          "agent": "paybound-live/1.0",
+          "tool": "bnb.vault.atlas_live_run.authorize",
+          "args_hash": "6ef95a249141b86492d9ed91d65c6a8ee870e87cd3cba1868739e6cdd3ebe88b",
+          "outcome": "BLOCKED",
+          "policy_applied": [],
+          "timestamp": "2026-12-06T10:17:05.000Z",
+          "public_key": "sample-not-a-real-key",
+          "signature": "sample-not-a-real-signature"
+        }
+      }
+    },
+    "seal_outcome": {
+      "tool": "bnb.vault.atlas_live_run.outcome",
+      "args": {
+        "chain_id_payment": "97",
+        "run_id": "2026-12-06T10:17:05.000Z-sample3",
+        "invoice_ref": "atlas-live-2026-12-06T10Z",
+        "authorize_action_id": "00000000-0000-0000-0000-000000000004",
+        "vault_status": "not_sent",
+        "vault_reason": "Seal refused",
+        "vault_tx": "",
+        "vault_block": ""
+      },
+      "error": null,
+      "ref": {
+        "action_id": "00000000-0000-0000-0000-000000000005",
+        "args_hash": "f099fb73a766d3506e4ac1591bbd09cdb1cc63aaf25f7322f11d088af6f125ab",
+        "outcome": "ALLOWED",
+        "record": {
+          "v": "action-1",
+          "action_id": "00000000-0000-0000-0000-000000000005",
+          "org_id": "00000000-0000-0000-0000-000000000000",
+          "session_id": "",
+          "intent_hash": "",
+          "agent": "paybound-live/1.0",
+          "tool": "bnb.vault.atlas_live_run.outcome",
+          "args_hash": "f099fb73a766d3506e4ac1591bbd09cdb1cc63aaf25f7322f11d088af6f125ab",
+          "outcome": "ALLOWED",
+          "policy_applied": [],
+          "timestamp": "2026-12-06T10:17:19.000Z",
+          "public_key": "sample-not-a-real-key",
+          "signature": "sample-not-a-real-signature"
+        }
+      }
+    },
+    "seal_hold": null,
+    "labels": [
+      "sample",
+      "sample data, not a real run",
+      "testnet payment",
+      "test token",
+      "scripted testnet approver"
+    ]
+  },
+  {
+    "run_id": "2026-12-06T09:17:03.000Z-sample2",
+    "started_at": "2026-12-06T09:17:03.000Z",
+    "finished_at": "2026-12-06T09:17:17.000Z",
+    "network": {
+      "payment_chain_id": 97,
+      "price_chain_id": 56
+    },
+    "atlas": {
+      "source": "Atlas",
+      "symbol": "USDT",
+      "price": 0.9991,
+      "lastUpdated": "2026-12-06T08:55:40.000Z",
+      "chainId": 56,
+      "feed": "0x9fc000fc9c17578b49853278a517e357201d01e4",
+      "block": "70000200",
+      "blockHash": "0x0000000000000000000000000000000000000000000000000000000000000002",
+      "round": "1202",
+      "answer": "999100000000000000",
+      "decimals": 18
+    },
+    "atlas_error": null,
+    "cmc": {
+      "source": "CoinMarketCap",
+      "symbol": "USDT",
+      "price": 0.9921,
+      "lastUpdated": "2026-12-06T09:16:00.000Z"
+    },
+    "cmc_error": null,
+    "decision": {
+      "action": "hold",
+      "reason": "sources_disagree",
+      "detail": "Atlas 0.99910 and CoinMarketCap 0.99210 differ by 0.00700, more than the 0.00500 limit."
+    },
+    "approval": null,
+    "vault": {
+      "status": "not_sent",
+      "reason": "",
+      "tx": null,
+      "block": null
+    },
+    "seal_authorize": null,
+    "seal_outcome": null,
+    "seal_hold": {
+      "tool": "bnb.vault.atlas_live_run.hold",
+      "args": {
+        "chain_id_payment": "97",
+        "chain_id_price": "56",
+        "run_id": "2026-12-06T09:17:03.000Z-sample2",
+        "atlas_feed": "0x9fc000fc9c17578b49853278a517e357201d01e4",
+        "atlas_block": "70000200",
+        "atlas_block_hash": "0x0000000000000000000000000000000000000000000000000000000000000002",
+        "atlas_round": "1202",
+        "atlas_answer": "999100000000000000",
+        "atlas_decimals": "18",
+        "atlas_last_updated": "2026-12-06T08:55:40.000Z",
+        "atlas_error": "",
+        "cmc_price": "0.992100",
+        "cmc_last_updated": "2026-12-06T09:16:00.000Z",
+        "decision": "hold",
+        "hold_reason": "sources_disagree",
+        "decision_detail": "Atlas 0.99910 and CoinMarketCap 0.99210 differ by 0.00700, more than the 0.00500 limit.",
+        "labels": [
+          "sample",
+          "sample data, not a real run",
+          "testnet payment",
+          "test token"
+        ]
+      },
+      "error": null,
+      "ref": {
+        "action_id": "00000000-0000-0000-0000-000000000003",
+        "args_hash": "68e4187655f0e76d87f5b1ebc8b916f28d2f80bb6ad7123308a0ef9040e5824c",
+        "outcome": "ALLOWED",
+        "record": {
+          "v": "action-1",
+          "action_id": "00000000-0000-0000-0000-000000000003",
+          "org_id": "00000000-0000-0000-0000-000000000000",
+          "session_id": "",
+          "intent_hash": "",
+          "agent": "paybound-live/1.0",
+          "tool": "bnb.vault.atlas_live_run.hold",
+          "args_hash": "68e4187655f0e76d87f5b1ebc8b916f28d2f80bb6ad7123308a0ef9040e5824c",
+          "outcome": "ALLOWED",
+          "policy_applied": [],
+          "timestamp": "2026-12-06T09:17:17.000Z",
+          "public_key": "sample-not-a-real-key",
+          "signature": "sample-not-a-real-signature"
+        }
+      }
+    },
+    "labels": [
+      "sample",
+      "sample data, not a real run",
+      "testnet payment",
+      "test token"
+    ]
+  },
+  {
+    "run_id": "2026-12-06T08:17:04.000Z-sample1",
+    "started_at": "2026-12-06T08:17:04.000Z",
+    "finished_at": "2026-12-06T08:17:18.000Z",
+    "network": {
+      "payment_chain_id": 97,
+      "price_chain_id": 56
+    },
+    "atlas": {
+      "source": "Atlas",
+      "symbol": "USDT",
+      "price": 0.99868,
+      "lastUpdated": "2026-12-06T07:41:10.000Z",
+      "chainId": 56,
+      "feed": "0x9fc000fc9c17578b49853278a517e357201d01e4",
+      "block": "70000100",
+      "blockHash": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "round": "1201",
+      "answer": "998680000000000000",
+      "decimals": 18
+    },
+    "atlas_error": null,
+    "cmc": {
+      "source": "CoinMarketCap",
+      "symbol": "USDT",
+      "price": 0.99859,
+      "lastUpdated": "2026-12-06T08:16:00.000Z"
+    },
+    "cmc_error": null,
+    "decision": {
+      "action": "pay",
+      "reason": "none",
+      "detail": "Atlas 0.99868, CoinMarketCap 0.99859, gap 0.00009, within the 0.00500 limit and the 0.01000 peg tolerance."
+    },
+    "approval": {
+      "invoice_ref": "atlas-live-2026-12-06T08Z",
+      "digest": "0xd9a464c602877fef591a148d02341bbfd121fcb7323d88aebefc8abecd0e4a68",
+      "signer": "0x00000000000000000000000000000000000000a2",
+      "signer_kind": "scripted testnet approver key",
+      "payee": "0x00000000000000000000000000000000000000a3",
+      "amount": "100",
+      "token": "0x3B6875DaC9C9a42958f63cd541F8f410fB777595",
+      "vault": "0x190d9E1a4D9193371Aa7b884Db61Bd93E71aE146"
+    },
+    "vault": {
+      "status": "paid",
+      "reason": "",
+      "tx": "0x0000000000000000000000000000000000000000000000000000000000000011",
+      "block": "70000113"
+    },
+    "seal_authorize": {
+      "tool": "bnb.vault.atlas_live_run.authorize",
+      "args": {
+        "chain_id_payment": "97",
+        "chain_id_price": "56",
+        "run_id": "2026-12-06T08:17:04.000Z-sample1",
+        "atlas_feed": "0x9fc000fc9c17578b49853278a517e357201d01e4",
+        "atlas_block": "70000100",
+        "atlas_block_hash": "0x0000000000000000000000000000000000000000000000000000000000000001",
+        "atlas_round": "1201",
+        "atlas_answer": "998680000000000000",
+        "atlas_decimals": "18",
+        "atlas_last_updated": "2026-12-06T07:41:10.000Z",
+        "atlas_error": "",
+        "cmc_price": "0.998590",
+        "cmc_last_updated": "2026-12-06T08:16:00.000Z",
+        "decision": "pay",
+        "hold_reason": "none",
+        "decision_detail": "Atlas 0.99868, CoinMarketCap 0.99859, gap 0.00009, within the 0.00500 limit and the 0.01000 peg tolerance.",
+        "labels": [
+          "sample",
+          "sample data, not a real run",
+          "testnet payment",
+          "test token",
+          "scripted testnet approver"
+        ],
+        "invoice_ref": "atlas-live-2026-12-06T08Z",
+        "approval_digest": "0xd9a464c602877fef591a148d02341bbfd121fcb7323d88aebefc8abecd0e4a68",
+        "approval_signer": "0x00000000000000000000000000000000000000a2",
+        "approval_signer_kind": "scripted testnet approver key",
+        "payee": "0x00000000000000000000000000000000000000a3",
+        "amount": "100",
+        "token": "0x3b6875dac9c9a42958f63cd541f8f410fb777595",
+        "vault": "0x190d9e1a4d9193371aa7b884db61bd93e71ae146"
+      },
+      "error": null,
+      "ref": {
+        "action_id": "00000000-0000-0000-0000-000000000001",
+        "args_hash": "924da29f56f5b36af29f1653e06d158431b1a7f5493bca23b2175d4a6e0783bf",
+        "outcome": "ALLOWED",
+        "record": {
+          "v": "action-1",
+          "action_id": "00000000-0000-0000-0000-000000000001",
+          "org_id": "00000000-0000-0000-0000-000000000000",
+          "session_id": "",
+          "intent_hash": "",
+          "agent": "paybound-live/1.0",
+          "tool": "bnb.vault.atlas_live_run.authorize",
+          "args_hash": "924da29f56f5b36af29f1653e06d158431b1a7f5493bca23b2175d4a6e0783bf",
+          "outcome": "ALLOWED",
+          "policy_applied": [],
+          "timestamp": "2026-12-06T08:17:04.000Z",
+          "public_key": "sample-not-a-real-key",
+          "signature": "sample-not-a-real-signature"
+        }
+      }
+    },
+    "seal_outcome": {
+      "tool": "bnb.vault.atlas_live_run.outcome",
+      "args": {
+        "chain_id_payment": "97",
+        "run_id": "2026-12-06T08:17:04.000Z-sample1",
+        "invoice_ref": "atlas-live-2026-12-06T08Z",
+        "authorize_action_id": "00000000-0000-0000-0000-000000000001",
+        "vault_status": "paid",
+        "vault_reason": "",
+        "vault_tx": "0x0000000000000000000000000000000000000000000000000000000000000011",
+        "vault_block": "70000113"
+      },
+      "error": null,
+      "ref": {
+        "action_id": "00000000-0000-0000-0000-000000000002",
+        "args_hash": "fe298d01f565a63cf261eaa614969a7a2d3391cb40193f76116a4e380e5cd2ab",
+        "outcome": "ALLOWED",
+        "record": {
+          "v": "action-1",
+          "action_id": "00000000-0000-0000-0000-000000000002",
+          "org_id": "00000000-0000-0000-0000-000000000000",
+          "session_id": "",
+          "intent_hash": "",
+          "agent": "paybound-live/1.0",
+          "tool": "bnb.vault.atlas_live_run.outcome",
+          "args_hash": "fe298d01f565a63cf261eaa614969a7a2d3391cb40193f76116a4e380e5cd2ab",
+          "outcome": "ALLOWED",
+          "policy_applied": [],
+          "timestamp": "2026-12-06T08:17:18.000Z",
+          "public_key": "sample-not-a-real-key",
+          "signature": "sample-not-a-real-signature"
+        }
+      }
+    },
+    "seal_hold": null,
+    "labels": [
+      "sample",
+      "sample data, not a real run",
+      "testnet payment",
+      "test token",
+      "scripted testnet approver"
+    ]
+  }
+]
