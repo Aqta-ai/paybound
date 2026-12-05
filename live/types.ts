@@ -4,8 +4,8 @@
 // approved payment on BSC testnet when the market check passes and Seal has allowed it.
 // Order on a pay decision: Seal first (authorize), then the vault, then a second Seal record of
 // the vault outcome. A hold writes one Seal record and sends no payment. In this live run the
-// approval is signed by a scripted testnet approver key, one approval per run; in production a
-// person signs it.
+// approval is signed by a scripted testnet approver key, one approval per run; in a real deployment a
+// person would sign it.
 import type { AtlasQuote } from "../agent/atlas.js";
 
 export type CmcQuote = { source: "CoinMarketCap"; symbol: "USDT"; price: number; lastUpdated: string };

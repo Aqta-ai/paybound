@@ -1,85 +1,74 @@
 <p align="center">
-  <img src="https://aqta.ai/brand/seal-mark-512.png" alt="Seal" width="88" height="88" />
+  <img src="https://paybound.aqta.ai/media/icon-512.png" alt="Paybound" width="72" height="72" />
 </p>
 
 # paybound (Python)
 
-**An AI agent with a wallet can be tricked into paying the wrong address. With Paybound it can only pay what you approved.**
+[![PyPI](https://img.shields.io/pypi/v/paybound)](https://pypi.org/project/paybound/) [![CI](https://github.com/Aqta-ai/paybound/actions/workflows/ci.yml/badge.svg)](https://github.com/Aqta-ai/paybound/actions/workflows/ci.yml) [![Licence Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-blue.svg)](./LICENSE)
 
-Paybound by Aqta, the open on-chain reference for Seal: security for AI agents that act.
-
-> A changed address, a lookalike from address poisoning or a fake "new deposit address" message can fool an agent. Yours still makes the payment decisions, but it cannot pay out of the vault beyond the approval you signed: this recipient, up to this amount, this many times. (This covers funds held in the vault; keep the agent's own wallet to gas only.)
-
-[![License Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](./LICENSE) ![BNB Smart Chain testnet](https://img.shields.io/badge/BNB%20Smart%20Chain-testnet-F0B90B.svg) ![web3.py](https://img.shields.io/badge/built%20on-web3.py-3776AB.svg) ![npm twin](https://img.shields.io/badge/also%20on-npm-CB3837.svg)
-
-A person approves one exact payment; the vault pays only that and records every refusal on chain. Python client for the same `SpendGuardVault` contract as the npm package `paybound`; approval digests are identical across both.
+**An AI agent with a wallet pays only what a person approved.** The vault contract checks every payment against a signed approval (recipient, amount, uses, expiry). A changed address, a lookalike address, a raised amount or a replay is refused on chain with the reason, and no money moves. Same contract and identical approval digests as the npm package [`paybound`](https://www.npmjs.com/package/paybound).
 
 ```sh
 pip install paybound
 ```
 
-**Five minutes to a refusal.** Start a local chain in another terminal (`anvil` from [Foundry](https://getfoundry.sh), or `npx hardhat node` inside a clone of the repository). Download [`examples/quickstart.py`](https://github.com/Aqta-ai/paybound/blob/main/packages/paybound-py/examples/quickstart.py) and run:
+## Run it in ten lines
 
-```sh
-python quickstart.py
-```
-
-It deploys a test stablecoin and a vault, funds the vault, signs one approval and tries four payments (output below).
-
-The core calls, as used in that script:
+Start a local chain first (`npx hardhat node` or `anvil`), then run:
 
 ```python
+from web3 import Web3
 from eth_account import Account
 from paybound import deploy_vault, new_approval, sign_approval, submit, request_for
 
-# OWNER_KEY, APPROVER_KEY, AGENT_KEY are private keys; GUARDIAN is an address.
+# Hardhat and Anvil development accounts 0 to 3. Never use them on a public network.
+OWNER, APPROVER, AGENT, GUARDIAN = "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80", "0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d", "0x5de4111afa1a4b94908f83103eb1f1706367c2e68ca870fc3fb9a804cdab365a", "0x7c852118294e51e653712a81e05800f419141751be58f605c371e15141b007a6"
 addr = lambda key: Account.from_key(key).address
-vault = deploy_vault(w3, OWNER_KEY, GUARDIAN, [addr(APPROVER_KEY)], [addr(AGENT_KEY)])
-# Fund the vault with what the agent may spend; omit token= to use the native coin.
-approval = new_approval(addr(AGENT_KEY), SUPPLIER, 3400 * 10**18)
-signed = {"approval": approval, "signatures": [sign_approval(APPROVER_KEY, vault, w3.eth.chain_id, approval)]}
-
-submit(w3, AGENT_KEY, vault, signed, {**request_for(approval), "recipient": SCAMMER})  # Refused: RecipientMismatch
-submit(w3, AGENT_KEY, vault, signed, request_for(approval))                            # Executed
-submit(w3, AGENT_KEY, vault, signed, request_for(approval))                            # Refused: UsesExhausted
+w3 = Web3(Web3.HTTPProvider("http://127.0.0.1:8545"))
+vault = deploy_vault(w3, OWNER, addr(GUARDIAN), [addr(APPROVER)], [addr(AGENT)])
+w3.eth.wait_for_transaction_receipt(w3.eth.send_transaction({"from": addr(OWNER), "to": vault, "value": 10 * 10**18}))
+approval = new_approval(addr(AGENT), "0x1111111111111111111111111111111111111111", 10**18)
+signed = {"approval": approval, "signatures": [sign_approval(APPROVER, vault, w3.eth.chain_id, approval)]}
+print(submit(w3, AGENT, vault, signed, {**request_for(approval), "recipient": "0x2222222222222222222222222222222222222222"}))
+print(submit(w3, AGENT, vault, signed, request_for(approval)))
 ```
-
-Use the chain id of the chain you are on (`w3.eth.chain_id`); a wrong one makes every approval fail as `BadSignature`.
-
-Also: `approval_digest`, `check_request` (dry run), `read_log`, `REASONS`.
-
-Command line (read-only): `paybound --help`, and `paybound log --vault 0x.. --rpc <url>` prints every approval, payment and refusal event as JSON lines. Many public RPCs cap the block range of a log query; a local chain or your own node works.
-
-BSC testnet (97) and local chains only. Testnet software, not audited; a reference implementation, not a payment product. Proof of every testnet run: [PROOF.md](https://github.com/Aqta-ai/paybound/blob/main/PROOF.md). Apache-2.0. Built by Aqta, [aqta.ai/seal](https://aqta.ai/seal).
-
-What you see when you run the quickstart:
 
 ```text
-vault 0x… holds 10,000 test USD
-
-A scam email changes the wallet
-+--------------------------------------------------------------------------+
-| Paybound                                                         Refused |
-+--------------------------------------------------------------------------+
-| Decision        Recipient is not the one approved                        |
-| Code            RecipientMismatch                                        |
-| Tried to pay    3,400 to 0x2222…2222                                     |
-| Approved        3,400 to 0x1111…1111, 1 use                              |
-| Money moved     none                                                     |
-| Evidence        0x297e…8c09 on chain                                     |
-+--------------------------------------------------------------------------+
-
-The agent asks for more
-+--------------------------------------------------------------------------+
-| Paybound                                                         Refused |
-+--------------------------------------------------------------------------+
-| Decision        Amount is above the approval                             |
-| Code            AmountAboveApproval                                      |
-| Tried to pay    5,000 to 0x1111…1111                                     |
-| Approved        3,400 to 0x1111…1111, 1 use                              |
-| Money moved     none                                                     |
-| Evidence        0x8708…1222 on chain                                     |
-+--------------------------------------------------------------------------+
-
-The real invoice
+{'outcome': 'Refused', 'reason': 'RecipientMismatch', 'tx_hash': '0x…'}
+{'outcome': 'Executed', 'reason': 'Ok', 'tx_hash': '0x…'}
 ```
+
+More:
+
+- [`examples/python-basic`](https://github.com/Aqta-ai/paybound/tree/main/examples/python-basic): approve, refuse a changed recipient, pay with a test token, read the decisions back. Includes offline tests that check this package's digests against the TypeScript package's.
+- [`examples/quickstart.py`](https://github.com/Aqta-ai/paybound/blob/main/packages/paybound-py/examples/quickstart.py): four attempts against one approval.
+
+## What the vault refuses
+
+`RecipientMismatch` (different recipient), `AmountAboveApproval` (higher amount), `TokenMismatch`, `UsesExhausted` (replay), `BadSignature` (edited or forged approval), `NotEnoughApprovers`, `NotAgent`, `Expired`, `Revoked`, `Paused`. The full list is `paybound.REASONS`, in the contract's order.
+
+## API
+
+| Function | What it does |
+|---|---|
+| `deploy_vault(w3, owner_key, guardian, approvers, agents, required_approvals=1, timelock_seconds=0, policy=None)` | Deploys a vault, sets an optional token policy, registers agents. Returns the address. |
+| `new_approval(agent, recipient, amount, token=ZERO_ADDRESS, max_uses=1, cap=None, valid_for_seconds=86400)` | Builds an approval. Amounts are in the token's smallest unit. |
+| `sign_approval(private_key, vault, chain_id, approval)` | An approver signs it (EIP-712). |
+| `approval_digest(vault, chain_id, approval)` | The EIP-712 digest, identical to the npm package and the contract. |
+| `request_for(approval, amount=None)` | The payment request that matches an approval. |
+| `check_request(w3, vault, caller, signed, request)` | Dry run. Returns the refusal reason or `"Ok"`. |
+| `submit(w3, agent_key, vault, signed, request)` | The agent asks the vault to pay. Returns `{"outcome", "reason", "tx_hash"}`. |
+| `read_log(w3, vault, from_block=0)` | Every approval, payment and refusal event, decoded. |
+| `format_result(result, request, approval=None)`, `print_result(...)` | A plain text card for one decision. |
+
+Constants: `REASONS`, `REASON_TEXT`, `OUTCOMES`, `ALLOWED_CHAIN_IDS`, `ZERO_ADDRESS`, `vault_abi`, `vault_bytecode`, `token_abi`, `token_bytecode`. Chain ids other than 97 (BSC testnet) and 31337 (local) are refused.
+
+Command line, read-only: `paybound log --vault 0x.. --rpc <url>` prints every vault event as JSON lines.
+
+## More
+
+- [Main README](https://github.com/Aqta-ai/paybound#readme): what Paybound is, its status (BSC testnet, not audited) and the threat model.
+- [PROOF.md](https://github.com/Aqta-ai/paybound/blob/main/PROOF.md): every BSC testnet transaction, with links.
+- Security reports: [SECURITY.md](https://github.com/Aqta-ai/paybound/blob/main/SECURITY.md).
+
+Maintained by Aqta. Apache-2.0.

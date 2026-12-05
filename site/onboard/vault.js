@@ -102,15 +102,15 @@ async function load(from, to, append) {
       if (!code || code === "0x") say(rmsg, "info", `There is no contract at this address on ${chain.name} right now. Reading its events anyway.`);
     }
     const n = Number((head - start) / L.LOG_CHUNK) + 1;
-    say(rmsg, "busy", `Reading blocks ${start.toLocaleString("en-GB")}–${head.toLocaleString("en-GB")} in ${n.toLocaleString("en-GB")} requests…`);
+    say(rmsg, "busy", `Reading blocks ${start.toLocaleString("en-GB")} to ${head.toLocaleString("en-GB")} in ${n.toLocaleString("en-GB")} requests…`);
     const res = await L.readVaultLog(c, vault, {
       from: start,
       to: head,
-      onProgress: ({ done, total }) => say(rmsg, "busy", `Reading blocks ${start.toLocaleString("en-GB")}–${head.toLocaleString("en-GB")}: ${Math.floor(Number((done * 100n) / total))}% done`),
+      onProgress: ({ done, total }) => say(rmsg, "busy", `Reading blocks ${start.toLocaleString("en-GB")} to ${head.toLocaleString("en-GB")}: ${Math.floor(Number((done * 100n) / total))}% done`),
     });
     entries = append ? [...res.entries, ...entries] : res.entries;
     range = { from: res.from, to: append ? range.to : res.to };
-    say(rmsg, "ok", `Read blocks ${range.from.toLocaleString("en-GB")}–${range.to.toLocaleString("en-GB")}: ${entries.length.toLocaleString("en-GB")} vault events.`);
+    say(rmsg, "ok", `Read blocks ${range.from.toLocaleString("en-GB")} to ${range.to.toLocaleString("en-GB")}: ${entries.length.toLocaleString("en-GB")} vault events.`);
     await render();
   } catch (e) {
     say(rmsg, "bad", e instanceof RangeError ? e.message : L.friendlyError(e));
@@ -169,7 +169,7 @@ async function render() {
   $("out").hidden = false;
   if ($("empty")) $("empty").hidden = true;
   const scan = L.scanAddress(chain, vault);
-  $("meta").replaceChildren(`Vault ${L.short(vault)} · blocks ${range.from.toLocaleString("en-GB")}–${range.to.toLocaleString("en-GB")} · newest first `, scan ? link(scan, "Vault on BscScan") : "");
+  $("meta").replaceChildren(`Vault ${L.short(vault)} · blocks ${range.from.toLocaleString("en-GB")} to ${range.to.toLocaleString("en-GB")} · newest first `, scan ? link(scan, "Vault on BscScan") : "");
   earlier.hidden = range.from === 0n;
   const rows = await Promise.all([...entries].reverse().map(async (e) => {
     const kind = L.kindOf(e);

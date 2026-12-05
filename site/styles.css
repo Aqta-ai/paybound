@@ -102,8 +102,8 @@ footer p{margin:0 0 6px}footer b{color:var(--ink);font-weight:600}
 @media(max-width:760px){h2.sec2{font-size:20px}.cta a{flex:1 1 auto;text-align:center}.presets button{flex:1 1 calc(50% - 8px)}}
 .addGrid>*,.facts>*,.add{min-width:0}.addCard pre{max-width:100%}
 .addCard pre{white-space:pre-wrap;overflow-wrap:anywhere}
-.byaqta{white-space:nowrap}.lshort{display:none}
-@media(max-width:520px){.lfull{display:none}.lshort{display:inline}.live{white-space:nowrap}.brand{font-size:17px}}
+.byaqta{white-space:nowrap}
+@media(max-width:520px){.live{white-space:nowrap}.brand{font-size:17px}}
 .more{display:block;width:100%;border:0;border-top:1px solid var(--line);background:#fff;padding:12px;font:inherit;font-weight:600;color:var(--g);cursor:pointer}.more:hover{background:#f4f7f6}
 @media(min-width:901px){.heroGrid .try{margin-top:24px}}
 
@@ -141,8 +141,6 @@ a.brand{text-decoration:none;color:var(--ink)}
 .vaultaddr{margin:0}.m.big{font-size:16px;color:var(--ink)}
 .obdl{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;font-size:13.5px;margin:14px 0}.obdl dt{color:var(--mut)}.obdl dd{margin:0;min-width:0}
 pre.json{margin:12px 0 0;background:#0b1210;color:#e6efe9;border-radius:10px;padding:12px;font:12.5px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto}
-.sealnext{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;background:#f6faf8;border:1px solid #d9ece2;border-radius:14px;padding:16px 18px;margin:24px 0}
-.sealnext p{margin:0;max-width:640px;font-size:14.5px}
 .obstats{margin-bottom:16px}
 .row.logrow{grid-template-columns:96px minmax(0,1fr) 150px 90px}
 .row.logrow[hidden]{display:none}
@@ -152,7 +150,7 @@ pre.json{margin:12px 0 0;background:#0b1210;color:#e6efe9;border-radius:10px;pad
 .tryown a{display:block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;text-decoration:none}.tryown a:hover{border-color:#c9d1ce}
 .tryown b{display:flex;align-items:center;gap:8px;margin-bottom:4px}.tryown span.t{font-size:13.5px;color:var(--mut)}
 select:focus-visible,textarea:focus-visible,pre:focus-visible,h2:focus-visible,summary:focus-visible{outline:2px solid var(--g);outline-offset:2px}
-@media(max-width:760px){.obh1{font-size:28px}.obgrid{grid-template-columns:1fr}.row.logrow{grid-template-columns:76px minmax(0,1fr)}.row.logrow>:nth-child(3),.row.logrow>:nth-child(4){grid-column:2}.tryown{grid-template-columns:1fr}.sealnext .obbtn{width:100%}}
+@media(max-width:760px){.obh1{font-size:28px}.obgrid{grid-template-columns:1fr}.row.logrow{grid-template-columns:76px minmax(0,1fr)}.row.logrow>:nth-child(3),.row.logrow>:nth-child(4){grid-column:2}.tryown{grid-template-columns:1fr}}
 .ob footer a,.ob .obmsg a,.ob .byaqta{display:inline-block;padding-block:4px}
 .obcard p,.obdl dd{overflow-wrap:anywhere}
 
@@ -184,8 +182,8 @@ select:focus-visible,textarea:focus-visible,pre:focus-visible,h2:focus-visible,s
 .tryown a:focus-visible,.gal a:focus-visible,.side a.k:focus-visible,.side .links a:focus-visible{outline:2px solid var(--g);outline-offset:2px}
 
 /* Scroll reveal, only once reveal.js has marked the page. */
-.rv{transition:opacity .5s ease,transform .5s cubic-bezier(.2,.7,.2,1)}
-html.js-rv .rv:not(.in){opacity:0;transform:translateY(12px)}
+.rv{transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+html.js-rv .rv:not(.in){transform:translateY(12px)}
 
 /* Loading: a small spinner on busy messages and a pulse on skeleton rows. */
 .obmsg.busy{display:flex;gap:10px;align-items:flex-start}
@@ -224,9 +222,7 @@ header.top{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.96);bor
 header.top .topbar{display:flex;align-items:center;gap:12px;height:64px}
 header.top .brand{display:inline-flex;align-items:center;gap:9px;min-height:44px;font-size:18px;font-weight:700;letter-spacing:-.01em;color:var(--ink);text-decoration:none;flex:none}
 header.top .brand img{display:block;width:30px;height:30px}
-.tdiv{flex:none;width:1px;height:22px;background:#d5dbd9}
 header.top .byaqta{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:0;padding:0;font-size:13px;font-weight:500;color:var(--mut);text-decoration:none;flex:none}
-header.top .byaqta img{display:block;width:auto;height:22px}
 .tabs{display:flex;gap:4px;margin-left:8px}
 .tabs a{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:10px;font-size:14px;font-weight:600;color:var(--mut);text-decoration:none;white-space:nowrap}
 .tabs a:hover{color:var(--ink);background:#f1f4f3}
@@ -234,7 +230,6 @@ header.top .byaqta img{display:block;width:auto;height:22px}
 .tabs a:focus-visible,header.top .brand:focus-visible,header.top .byaqta:focus-visible{outline:2px solid var(--g);outline-offset:2px}
 .tabs .ti{display:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .tabs .ts{display:none}
-.tabs .ext .tl::after{content:" \2197";font-weight:500}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 header.top .live{margin-left:auto;white-space:nowrap}
 .side{top:84px}
@@ -257,30 +252,17 @@ header.top .live{margin-left:auto;white-space:nowrap}
  header.top .topbar{gap:8px}
  header.top .brand{gap:7px}
  header.top .brand img{width:28px;height:28px}
- .tdiv{height:20px}
  header.top .byaqta{gap:5px;font-size:12px}
- header.top .byaqta img{height:20px}
  header.top .live{font-size:12px;gap:6px}
 }
 
-/* Footer credit with the Aqta logo. */
-.fby{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
-.fby .flogo{display:inline-flex;align-items:center;min-height:44px}
-.fby .flogo img{display:block;width:auto;height:22px}
 
-/* Rón on the home hero and the vault empty state. */
-.ron{margin:20px 0 0;max-width:400px}.ron picture{display:block;width:100%}
-.ron img,.vempty img{display:block;width:100%;height:auto}
-.vempty{display:grid;grid-template-columns:minmax(0,300px) 1fr;gap:20px;align-items:center;margin-top:16px}
+/* Vault page empty state. */
+.vempty{display:block;margin-top:16px}
 .vempty h2{margin:0 0 6px}
 .vempty p{margin:0 0 8px}
 .vempty[hidden]{display:none}
 .gal{grid-template-columns:repeat(2,1fr)}
-@media(max-width:760px){
- .ron{max-width:300px;margin:18px auto 0}
- .vempty{grid-template-columns:1fr;text-align:center}
- .vempty picture{width:100%;max-width:240px;margin:0 auto;display:block}
-}
 
 /* Reserve the wallet panel's settled height so its messages do not push the form down (CLS). */
 #wallet:not([hidden]){min-height:64px}
@@ -295,3 +277,41 @@ a.stat{display:block;text-decoration:none;color:inherit}a.stat:hover{border-colo
 .add .addCard{max-width:760px}
 .addLinks{display:flex;flex-wrap:wrap;gap:0 20px}.addCard .addLinks a{margin-top:0}
 .how .n{color:var(--g);font-size:12.5px}
+
+/* ---------- Home rework, 6 Dec 2026 ----------
+   Plain "by Aqta" text in the nav, the install line as the secondary action,
+   live proof above the decorative canvas, skeleton stats while the chain loads. */
+header.top .byaqta{font-size:13px}
+a.live{text-decoration:none;min-height:44px}
+a.live:focus-visible{outline:2px solid var(--g);outline-offset:2px;border-radius:6px}
+.ghost.inst{display:inline-flex;align-items:center;gap:12px;min-height:44px;font:inherit;font-weight:600;cursor:pointer;color:var(--ink)}
+.ghost.inst code{font-family:var(--mono);font-size:13px;font-weight:500}
+.ghost.inst .cp{font-size:12.5px;color:var(--g);border-left:1px solid var(--line);padding-left:12px}
+.pkgs{display:flex;flex-wrap:wrap;gap:4px 18px;margin:-16px 0 24px;font-size:13px;color:var(--mut)}
+.pkgs a{color:var(--mut);text-decoration:none;display:inline-flex;align-items:center;min-height:32px}.pkgs a:hover{color:var(--ink)}
+.pkgs b{color:var(--ink);font-weight:600;margin-left:4px;font-family:var(--mono);font-size:12.5px}
+.try p.s code{font-family:var(--mono);font-size:12.5px;color:var(--ink)}
+.stat b .sk{display:block;width:44px;height:30px;border-radius:6px;background:#eef1f0;animation:pbpulse 1.4s ease-in-out infinite}
+.stat.lead1{border-color:#bfe3d0;background:var(--gb)}.stat.lead1 b{color:var(--g)}
+.proofGrid{display:grid;grid-template-columns:1.2fr 1fr;gap:12px;margin:0 0 28px}.proofGrid>*{min-width:0}
+.model,.verify{margin:0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:var(--card-sh)}
+.model figcaption{font-size:14px;color:var(--mut)}.model figcaption b{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
+.model blockquote{margin:12px 0;padding:10px 14px;background:var(--rb);border-radius:10px;font-family:var(--mono);font-size:13px;color:#7d1f17;overflow-wrap:anywhere}
+.mlinks{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:0;font-size:13.5px}.mlinks a{font-weight:600;color:var(--g);display:inline-flex;align-items:center;min-height:32px}
+.verify b{display:block;font-size:15px}.verify p{margin:4px 0 10px;font-size:13.5px;color:var(--mut)}
+.verify pre,.call pre{margin:0 0 10px;background:#0b1210;color:#e6efe9;border-radius:10px;padding:10px 12px;font:12.5px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.call{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--mut)}.call p{margin:0 0 8px}
+.call .run{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:var(--ink)}.call .run b{margin-right:auto}
+.call pre{margin:0;font-size:12px}
+#proof .heroViz{height:200px;margin:0 0 28px}
+#proof .layout{margin-bottom:8px}
+@media(max-width:900px){.proofGrid{grid-template-columns:1fr}}
+@media(max-width:760px){.ghost.inst{width:100%;justify-content:space-between}.pkgs{margin-top:-12px}}
+@media(pointer:coarse){.pkgs a,.mlinks a,.btn.cpy{min-height:44px}}
+@media (prefers-reduced-motion:reduce){.stat b .sk{animation:none}}
+.heroGrid .how{grid-template-columns:1fr;gap:8px}.heroGrid .how>div{padding:12px 14px}.heroGrid .howh{font-size:17px;margin-top:4px}
+
+.stats{grid-template-columns:repeat(5,1fr)}
+.readWarn{margin:0 0 14px;padding:10px 14px;border:1px solid #f3c9c4;background:var(--rb);color:#7d1f17;border-radius:10px;font-size:13.5px;font-weight:600}
+.readWarn[hidden]{display:none}
+@media(max-width:900px){.stats{grid-template-columns:1fr 1fr}.stat.lead1{grid-column:1/-1}}

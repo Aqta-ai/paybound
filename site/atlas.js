@@ -125,7 +125,7 @@ function sealCell(label, step, showOutcome) {
   const links = el("small", {},
     extLink(VERIFY_URL, "Verify"),
     document.createTextNode(" · "),
-    extLink(PROOF_URL + encodeURIComponent(ref.action_id), "Log proof"));
+    extLink(PROOF_URL + encodeURIComponent(ref.action_id), "Log entry"));
   return kv(label, box, links);
 }
 
@@ -250,14 +250,14 @@ async function load() {
     }).filter(Boolean));
     if (!listEl.children.length) {
       listEl.hidden = true;
-      showState("No runs yet. The agent runs every hour; check back soon.", "empty");
+      showState("No runs recorded yet. Once the hourly job is scheduled, each run appears here with its transaction.", "empty");
     } else {
       listEl.hidden = false;
       stateEl.hidden = true;
     }
     metaEl.textContent = `${SAMPLE ? "Sample data, not real runs. " : ""}Updated ${fmtTime(Date.now())}. Newest run at the top.`;
   } catch {
-    if (listEl.hidden) showState("The latest runs are not available right now. Please try again in a few minutes.", "err");
+    if (listEl.hidden) showState("The run log could not be read just now.", "err");
     else metaEl.textContent = "Could not refresh just now; showing the last runs loaded.";
   } finally {
     clearTimeout(timer);

@@ -1,0 +1,2 @@
+# The Python SDK from this repository (0.1.1). `pip install paybound` gets 0.1.0 from PyPI.
+-e ../../packages/paybound-py

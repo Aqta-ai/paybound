@@ -37,14 +37,14 @@ sequenceDiagram
     participant A as Agent
     participant V as Vault
     participant S as Supplier
-    P->>A: Sign up to 3,400 test USD<br/>to supplier, once in 24h
-    A->>V: Request 3,400 test USD<br/>to changed wallet
+    P->>A: Sign up to 3,400 test tokens<br/>to supplier, once in 24h
+    A->>V: Request 3,400 test tokens<br/>to changed wallet
     V-->>A: SpendRefused (RecipientMismatch)
-    A->>V: Request 3,400 test USD<br/>to approved supplier
-    V->>S: Transfer 3,400 test USD
+    A->>V: Request 3,400 test tokens<br/>to approved supplier
+    V->>S: Transfer 3,400 test tokens
     V-->>A: SpendExecuted (one use consumed)
     A->>V: Submit the supplier payment again
     V-->>A: SpendRefused (UsesExhausted)
 ```
 
-To check the result, open the three transactions in the proof file and read the vault events. All three requests produced transaction receipts. Only the middle request moved tokens. The supplier gained 3,400 test USD, the vault balance fell by 3,400 test USD and the changed wallet received zero. [Testnet proof with explorer links and balances](../evidence/wp2-core-proof-2026-11-25T07-48-29-448Z.json)
+To check the result, open the three transactions in the proof file and read the vault events. All three requests produced transaction receipts. Only the middle request moved tokens. The supplier gained 3,400 test tokens, the vault balance fell by 3,400 test tokens and the changed wallet received zero. [Testnet proof with explorer links and balances](../evidence/wp2-core-proof-2026-11-25T07-48-29-448Z.json)

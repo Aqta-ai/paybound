@@ -1,0 +1,91 @@
+# Runs on every push and pull request. No secrets, no testnet transactions: every chain here is
+# an in-process or local Hardhat chain. The one network read is the Seal record check, which
+# fetches a public key and each record's public log entry (read-only GET).
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Build, typecheck and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - name: Cache the Solidity compiler
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/hardhat-nodejs
+          key: solc-${{ runner.os }}-${{ hashFiles('hardhat.config.ts') }}
+
+      - name: Install
+        run: npm ci
+
+      - name: Build contracts
+        run: npm run build
+
+      - name: Typecheck (scripts, SDK, CLI, demo, live run, npm package)
+        run: npm run typecheck:all
+
+      - name: Solidity and Node.js tests
+        run: npm test
+
+      - name: Live run tests
+        run: npm run test:live
+
+      - name: Demo on a local chain (the attacker must receive 0)
+        run: |
+          npm run demo | tee demo-output.txt
+          grep -q "attacker received 0 tUSD" demo-output.txt
+
+  python:
+    name: Python SDK (offline)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install the Python SDK from source
+        run: pip install -e packages/paybound-py
+
+      - name: Same approval digest as the TypeScript SDK
+        working-directory: examples/python-basic
+        run: python -m unittest test_pure.py
+
+  seal-records:
+    name: Verify the published Seal records
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Check every record's hash and signature against the pinned key; the public log must report a leaf for each
+        run: npm run verify:seal

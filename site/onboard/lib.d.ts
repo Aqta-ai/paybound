@@ -6,7 +6,6 @@ type Summary = { payments: number; refusals: number; approvals: number; revoked:
 export declare const TESTNET: Chain;
 export declare const LOCAL: Chain;
 export declare const MAINNET_ID: number;
-export declare const SEAL_URL: string;
 export declare const REFERENCE_VAULT: `0x${string}`;
 export declare const REFERENCE_VAULT_START: bigint;
 export declare const LOG_CHUNK: bigint;

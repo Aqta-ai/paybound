@@ -26,7 +26,6 @@ export const LOCAL = Object.freeze({
 });
 
 export const MAINNET_ID = 56;
-export const SEAL_URL = "https://aqta.ai/seal";
 export const REFERENCE_VAULT = "0x190d9e1a4d9193371aa7b884db61bd93e71ae146";
 export const REFERENCE_VAULT_START = 144750619n;
 
@@ -346,7 +345,7 @@ export async function fetchLogsChunked(client, address, from, to, opts = {}) {
           await sleep(300 * (job.tries + 1));
           queue.push({ ...job, tries: job.tries + 1 });
         } else {
-          throw new Error(`Could not read blocks ${job.a.toLocaleString("en-GB")}–${job.b.toLocaleString("en-GB")}: ${friendlyError(e)}`);
+          throw new Error(`Could not read blocks ${job.a.toLocaleString("en-GB")} to ${job.b.toLocaleString("en-GB")}: ${friendlyError(e)}`);
         }
       }
     }

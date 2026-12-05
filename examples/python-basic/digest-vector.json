@@ -1,0 +1,20 @@
+{
+  "comment": "One approval and its EIP-712 digest. test/ts/examples.test.ts checks the TypeScript SDK against it and test_pure.py checks the Python SDK, so both must agree.",
+  "vault": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+  "approval": {
+    "agent": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+    "token": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+    "recipient": "0x1111111111111111111111111111111111111111",
+    "maxAmount": "3400000000000000000000",
+    "cap": "6800000000000000000000",
+    "maxUses": 2,
+    "expiry": "1764982800",
+    "salt": "0xabababababababababababababababababababababababababababababababab"
+  },
+  "inputs": { "amount": "3400000000000000000000", "maxUses": 2, "validForSeconds": 3600, "now": 1764979200 },
+  "digest": {
+    "31337": "0x9a7a91bd269f91d1cea7c9b7d81382915959faf100a134b01a3fd252f2b277fb",
+    "97": "0x2eb12ff19b0ee6611bcf01a8caeb47d922eb212e8472660d7db981d8d20986bc"
+  },
+  "reasons": ["Ok", "Paused", "NotAgent", "BadSignature", "NotEnoughApprovers", "Expired", "Revoked", "UsesExhausted", "TokenMismatch", "RecipientMismatch", "RecipientNotAllowed", "ZeroAmount", "AmountAboveApproval", "CapExceeded", "DailyLimitExceeded", "InsufficientBalance"]
+}

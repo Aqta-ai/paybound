@@ -28,7 +28,7 @@ const text = (o) => ({ content: [{ type: "text", text: typeof o === "string" ? o
 const server = new McpServer({ name: "paybound", version: "0.1.0" });
 
 server.tool("paybound_check",
-  "Ask the Paybound vault on BNB Smart Chain testnet whether it would pay this request under the public test approval (pay Kowloon Ceramics 0xc2177666CF501222986A3c447f03327F9D366cc6 up to 3,400 test USD, once). Read-only eth_call: nothing is sent.",
+  "Ask the Paybound vault on BNB Smart Chain testnet whether it would pay this request under the public test approval (pay Kowloon Ceramics, an invented example supplier, 0xc2177666CF501222986A3c447f03327F9D366cc6, up to 3,400 test USD, once). Read-only eth_call: nothing is sent.",
   { recipient: z.string().describe("Wallet to pay, 0x…"), amount: z.string().describe("Amount in test USD, e.g. \"3400\""), forge_signature: z.boolean().optional().describe("Tamper with the approval signature to see a forged approval refused") },
   async ({ recipient, amount, forge_signature }) => {
     if (!isAddress(recipient)) return text({ error: "recipient is not an address" });
@@ -55,7 +55,7 @@ server.tool("paybound_decisions",
   });
 
 server.tool("paybound_verify_record",
-  "Verify the Seal record of a vault decision: the record binds that transaction, the SHA-256 of its arguments matches the signed hash, and it is in Seal's public transparency log. Pass a transaction hash or a Seal action id.",
+  "Verify the Seal record of a vault decision: the record binds that transaction, the SHA-256 of its arguments matches the signed hash, and Seal's public transparency log reports a leaf for it (the inclusion proof is not verified). Pass a transaction hash or a Seal action id.",
   { id: z.string().describe("Transaction hash (0x…) or Seal action id") },
   async ({ id }) => {
     const key = id.trim().toLowerCase();
@@ -64,7 +64,7 @@ server.tool("paybound_verify_record",
     const hashOk = createHash("sha256").update(canonical(r.args)).digest("hex") === r.record.args_hash;
     const proof = await fetch(SEAL + "/v1/public/transparency/proof/" + encodeURIComponent(r.record.action_id)).then((x) => x.json()).catch(() => ({}));
     return text({ actionId: r.record.action_id, tx: r.args.tx_hash, vaultOutcome: r.args.vault_outcome, vaultReason: r.args.vault_reason || null,
-      checks: { recordNamesThisTransaction: true, argsHashMatches: hashOk, inPublicLog: Number.isInteger(proof.leaf_index), logLeaf: proof.leaf_index ?? null },
+      checks: { recordNamesThisTransaction: true, argsHashMatches: hashOk, logReportsLeaf: Number.isInteger(proof.leaf_index), logLeaf: proof.leaf_index ?? null },
       signature: "Ed25519, verify offline: npx aqta-verify-receipt record.json --profile action-1 --key 9Y3Eiq6V8QjRDUM5nPqSwKIOPQaoEU4SbagfYFdvWa4",
       record: r.record });
   });

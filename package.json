@@ -10,11 +10,15 @@
     "test": "hardhat test",
     "test:sol": "hardhat test solidity",
     "test:ts": "hardhat test nodejs",
+    "test:live": "tsx --test test/live/*.test.ts",
     "demo": "hardhat run scripts/agent-demo.ts",
     "new-deployer": "tsx scripts/new-deployer.ts",
     "deploy:bsc-testnet": "hardhat run scripts/deploy.ts --network bscTestnet",
     "guard": "tsx cli/guard.ts",
     "typecheck": "tsc --noEmit",
+    "typecheck:live": "tsc --noEmit -p live/tsconfig.json",
+    "typecheck:package": "tsc --noEmit -p packages/paybound/tsconfig.json",
+    "typecheck:all": "npm run typecheck && npm run typecheck:live && npm run typecheck:package",
     "sim": "tsx sim/swarm.ts",
     "sim:bundle": "esbuild sim/swarm.ts sim/model-tasks.ts --bundle --platform=node --format=esm --outdir=dist --out-extension:.js=.mjs",
     "stage": "tsx demo/stage.ts",
@@ -26,7 +30,8 @@
     "add-passkey": "tsx scripts/add-passkey.ts",
     "proof:market": "tsx scripts/testnet-market-proof.ts",
     "verify:seal": "node scripts/verify-seal-records.mjs",
-    "site:vendor": "node scripts/build-site-vendor.mjs"
+    "site:vendor": "node scripts/build-site-vendor.mjs",
+    "check": "npm run build && npm run typecheck:all && npm test && npm run test:live"
   },
   "engines": {
     "node": ">=22"

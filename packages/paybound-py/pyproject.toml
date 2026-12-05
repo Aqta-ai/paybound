@@ -5,12 +5,12 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "paybound"
 version = "0.1.1"
-description = "Paybound by Aqta: an AI agent with a wallet can only pay what a person approved. Changed addresses, lookalike addresses and replays are refused on chain. BNB Smart Chain testnet only, not audited."
+description = "An AI agent with a wallet pays only what a person approved. Changed addresses, lookalike addresses and replays are refused on chain. BSC testnet, not audited."
 readme = "README.md"
 license = { text = "Apache-2.0" }
 requires-python = ">=3.9"
 dependencies = ["web3>=6.15,<8"]
-keywords = ["ai-agent", "ai-agents", "agent-payments", "agent-wallet", "address-poisoning", "eip-712", "bnb", "bnb-chain", "bsc", "web3", "smart-contract", "spending-limits", "mcp", "aqta", "seal"]
+keywords = ["ai-agent", "ai-agents", "agent-payments", "agent-wallet", "address-poisoning", "eip-712", "bnb", "bnb-chain", "bsc", "web3", "smart-contract", "spending-limits", "mcp"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",

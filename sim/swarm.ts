@@ -475,5 +475,7 @@ const summary = {
   modelSummary,
   wallSeconds: (Date.now() - started) / 1000,
 };
+// Hand the node back with automine on, so a later deploy or stage on the same node does not wait forever for a receipt.
+await rpc("evm_setAutomine", [true]);
 writeFileSync(OUT, JSON.stringify(summary, null, 2));
 console.log(JSON.stringify({ seed: SEED, agents: agents.length, transactions: results.length, violations: violations.length, wallSeconds: summary.wallSeconds }));

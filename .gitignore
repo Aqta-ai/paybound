@@ -18,3 +18,7 @@ packages/paybound/*.tgz
 packages/paybound-py/build/
 packages/paybound-py/**/*.egg-info/
 __pycache__/
+
+# Simulation output (npm run sim writes it by default)
+swarm-result.json
+result.json

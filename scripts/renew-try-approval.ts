@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { createWalletClient, createPublicClient, http, type Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { bscTestnet } from "viem/chains";
-import { newApproval, signApproval, approvalDigest } from "../sdk/index.ts";
+import { newApproval, signApproval, approvalDigest } from "../sdk/index.js";
 
 const path = "site/try-approval.json";
 const old = JSON.parse(readFileSync(path, "utf8"));

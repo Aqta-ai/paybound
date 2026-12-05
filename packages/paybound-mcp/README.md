@@ -6,9 +6,9 @@ An MCP server that lets any MCP agent (Claude, Cursor and other MCP clients) wor
 
 | Tool | What it does |
 |---|---|
-| `paybound_check` | Asks the vault contract whether it would pay a request under the public test approval (Kowloon Ceramics, up to 3,400 test USD, once). Try another wallet, a bigger amount or a forged signature. |
+| `paybound_check` | Asks the vault contract whether it would pay a request under the public test approval (an invented example supplier, Kowloon Ceramics, up to 3,400 test USD, once). Try another wallet, a bigger amount or a forged signature. |
 | `paybound_decisions` | Lists the vault's real decisions from BNB testnet, with reason, BscScan link and Seal record id. |
-| `paybound_verify_record` | Checks a Seal record: it names the transaction, its argument hash matches, and it is in Seal's public transparency log. |
+| `paybound_verify_record` | Checks a Seal record: it names the transaction, its argument hash matches, and Seal's public transparency log reports a leaf for it (the inclusion proof is not verified). |
 
 ## Use it
 

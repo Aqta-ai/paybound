@@ -13,6 +13,8 @@
 .atl-refresh{min-height:44px;padding:8px 14px;font-size:13.5px}
 .atl-card .metaLine:empty{display:none}
 .atl-card .skel{padding:22px 18px}
+/* No runs yet, or the feed is unreachable: a quiet product state, not an alarm. */
+.atl-card .skel.empty,.atl-card .skel.err{color:var(--mut)}
 
 .atl-runs{list-style:none;margin:0;padding:0}
 .atl-runs[hidden]{display:none}
@@ -42,8 +44,6 @@
 .atl-checks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr;gap:8px}
 .atl-checks li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;font-size:14px;color:var(--mut)}
 .atl-checks b{display:block;color:var(--ink)}
-
-.atl-note{color:var(--ink);font-size:13.5px;margin-bottom:12px!important}
 
 @media(min-width:640px){
  .atl-h1{font-size:38px;margin-top:40px}

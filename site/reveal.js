@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-// Fades marked blocks in as they reach the viewport. Without IntersectionObserver,
-// or with reduced motion, nothing is hidden.
-const sel = ".how>div,.addCard,.tryown a,.built>div,.gal a,.stats .stat,.obsteps>li,.sealnext";
+// Slides decorative blocks up a few pixels as they reach the viewport. Nothing is ever
+// hidden: proof (stats, code, decisions) is not marked, and marked blocks keep full
+// opacity, so full-page captures and link previews show every section.
+const sel = ".how>div,.tryown a,.built>div,.gal a,.obsteps>li";
 const els = [...document.querySelectorAll(sel)];
 if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches && els.length) {
   const below = els.filter((e) => e.getBoundingClientRect().top > innerHeight * 0.9);

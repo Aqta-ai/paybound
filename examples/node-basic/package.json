@@ -1,0 +1,15 @@
+{
+  "name": "paybound-example-node-basic",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node pay.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "paybound": "^0.1.3",
+    "viem": "^2.21.0"
+  }
+}

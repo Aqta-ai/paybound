@@ -25,7 +25,7 @@ What it does, once an hour at minute 17 UTC:
 Price data from Atlas.
 
 Who approves: this live run uses a scripted testnet approver key that signs one approval per
-run. No person approves these runs. In production a person signs the approval. The page says
+run. No person approves these runs. In a real deployment a person would sign the approval. The page says
 this in its introduction.
 
 Market data can hold a payment; it never approves one. The vault never reads prices: it

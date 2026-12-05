@@ -7,8 +7,8 @@
 //   4. Pay: Seal first (tool ...authorize). Only when Seal returns a record whose outcome is
 //      ALLOWED and whose args_hash matches does the agent submit to the Paybound vault on BSC
 //      testnet (test token). Seal refusal, error or timeout means not_sent. The approval is
-//      signed by the scripted testnet approver key, one approval per run; in production a
-//      person signs it.
+//      signed by the scripted testnet approver key, one approval per run; in a real deployment a
+//      person would sign it.
 //   5. After the vault outcome, a second Seal record (tool ...outcome) references the first.
 //   6. Print the summary and one JSON log line, then append the run to the store.
 // Seal records what was read and decided; it does not check that the price is correct.
