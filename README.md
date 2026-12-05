@@ -22,13 +22,19 @@ The agent can only pay what a person approved. The funds sit in a vault contract
 
 **In your browser, 10 seconds:** open [paybound.aqta.ai](https://paybound.aqta.ai) and, under "Try to break it", press *Lookalike address* or *Change the wallet*. The real vault on BNB Smart Chain testnet answers `RecipientMismatch`. Read-only: nothing moves.
 
-**On your machine, one command** (Node.js 22 or later, about a minute):
+**On your machine, see a refusal** (Node.js 22 or later; one to three minutes, mostly `npm ci`):
 
 ```sh
-git clone https://github.com/Aqta-ai/paybound && cd paybound && npm ci && npm run build && npm test && npm run demo
+git clone https://github.com/Aqta-ai/paybound && cd paybound && npm ci && npm run build && npm run demo
 ```
 
-Expect 120 passing tests (65 Solidity, 55 Node.js), then a table of each attack and the vault's refusal. The attacker receives 0.
+You get a table of each attack and the vault's refusal. The attacker receives 0. To run the full test suite as well (about two more minutes):
+
+```sh
+npm test
+```
+
+Expect 120 passing tests (65 Solidity, 55 Node.js).
 
 ## Proof
 
@@ -78,14 +84,36 @@ npm install paybound viem      # TypeScript / JavaScript (viem)
 pip install paybound           # Python (web3.py)
 ```
 
+**Five-minute run, no clone needed for the code.** The library talks to a chain, so start a local one first, in its own terminal. Either:
+
+```sh
+anvil                          # Foundry: curl -L https://foundry.paradigm.xyz | bash && foundryup
+```
+
+or, from a clone of this repository, `npx hardhat node`. (Outside the clone Hardhat has no config and stops with `HHE3`.)
+
+Then run the bundled quickstart. It deploys a test stablecoin and a vault, funds the vault, signs one approval and tries four payments:
+
+```sh
+node node_modules/paybound/examples/quickstart.mjs         # npm
+```
+
+For Python, download [`packages/paybound-py/examples/quickstart.py`](packages/paybound-py/examples/quickstart.py) and run `python quickstart.py`. Both print the same four cards: `RecipientMismatch`, `AmountAboveApproval`, the invoice paid, `UsesExhausted`.
+
+The core calls, as used in that script (save your own file as `.mjs`; the code uses ES modules and top-level `await`):
+
 ```js
 import { deployVault, newApproval, signApproval, submit, requestFor } from "paybound";
 const vault = await deployVault(owner, client, { guardian, approvers: [approverAddr], agents: [agentAddr] });
+// Fund the vault with the token the agent may spend (the quickstart mints test tokens into it).
 const approval = newApproval({ agent: agentAddr, token, recipient: supplier, amount: parseUnits("3400", 18) });
-const signed = { approval, signatures: [await signApproval(approver, vault, 97, approval)] };
+const chainId = await client.getChainId();     // 97 on BSC testnet, 31337 on a local chain
+const signed = { approval, signatures: [await signApproval(approver, vault, chainId, approval)] };
 await submit(agent, client, vault, signed, { ...requestFor(approval), recipient: scammer }); // Refused: RecipientMismatch
 await submit(agent, client, vault, signed, requestFor(approval));                            // Executed
 ```
+
+`owner`, `approver` and `agent` are viem wallet clients; `client` is a viem public client. Omitting `token` means the chain's native coin. Use the chain id of the chain you are on: a wrong one makes every approval fail as `BadSignature`.
 
 Approvals signed in one library verify in the other (identical EIP-712 digests). Full API and the `paybound` command line: [packages/paybound](packages/paybound/README.md) and [packages/paybound-py](packages/paybound-py/README.md).
 
