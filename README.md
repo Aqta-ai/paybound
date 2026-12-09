@@ -57,7 +57,9 @@ await submit(agent, client, vault, signed, requestFor(approval));               
 await submit(agent, client, vault, signed, requestFor(approval));                            // { outcome: "Refused", reason: "UsesExhausted" }
 ```
 
-Step by step against a local chain, including the runnable script: [docs/QUICKSTART.md](docs/QUICKSTART.md). Full API, the `pay_invoice` tool for function-calling agents and the `paybound` command: [packages/paybound](packages/paybound/README.md) and [packages/paybound-py](packages/paybound-py/README.md). Approvals signed in one library verify in the other.
+Step by step against a local chain, including the runnable script: [docs/QUICKSTART.md](docs/QUICKSTART.md).
+
+**Next step, hosted with Seal:** pass `seal: { client: new SealClient() }` from [`@aqta/seal`](https://www.npmjs.com/package/@aqta/seal) to `paymentTool`, and each payment is checked by Seal before the vault is asked, with a signed record of every decision, refusals included, that anyone can verify offline. Free sandbox key at [app.aqta.ai/try](https://app.aqta.ai/try); teams moving real money can [start a pilot](https://aqta.ai/pilots). Details: [packages/paybound](packages/paybound/README.md#next-step-hosted-with-seal). Full API, the `pay_invoice` tool for function-calling agents and the `paybound` command: [packages/paybound](packages/paybound/README.md) and [packages/paybound-py](packages/paybound-py/README.md). Approvals signed in one library verify in the other.
 
 ## How it works
 

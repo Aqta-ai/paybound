@@ -45,6 +45,31 @@ More, each one run in CI against a local chain:
 - [`examples/agent-tool`](https://github.com/Aqta-ai/paybound/tree/main/examples/agent-tool): a `pay_invoice` tool for any function-calling model.
 - `node node_modules/paybound/examples/quickstart.mjs`: four attempts against one approval, shipped inside the package.
 
+## Next step: hosted with Seal
+
+The vault refuses on chain. Hosted with Seal adds a check before the vault is asked, and a signed record of every decision, refusals included, that anyone can verify offline with `npx aqta-verify-receipt`. Start with a free sandbox key; plans cover production, and teams moving real money can [start a pilot](https://aqta.ai/pilots).
+
+```sh
+npm install @aqta/seal
+export SEAL_API_KEY=aqta_sbx_...   # free sandbox key: https://app.aqta.ai/try
+```
+
+```js
+import { SealClient } from "@aqta/seal";
+import { paymentTool } from "paybound";
+
+// sealApproval: the person's Seal approval for this payment, signed with signApproval from @aqta/seal
+// over sealPaymentValues({ chainId, recipient, amount, token }).
+const tool = paymentTool({ wallet: agent, client, approvals: [signed], seal: { client: new SealClient(), approvalFor: () => sealApproval } });
+
+await tool.handle({ recipient: scammer, amount: "3400" });
+// { status: "refused", reason: "Seal: SEAL_REFUSED. ...", seal: { outcome: "BLOCKED", record: {...} } }  (the vault is never asked)
+await tool.handle({ recipient: supplier, amount: "3400" });
+// { status: "paid", reason: "Ok", tx: "0x...", seal: { outcome: "ALLOWED", record: {...} } }
+```
+
+If Seal refuses, cannot be reached or answers with anything but a verified allow, nothing is submitted to the vault. Save `result.seal.record` and check it with `npx aqta-verify-receipt record.json --profile action-1 --key <key>`; the [`@aqta/seal` README](https://www.npmjs.com/package/@aqta/seal) has the five-minute walkthrough and the approval steps.
+
 ## What the vault refuses
 
 | Attempt | Reason |
@@ -83,6 +108,8 @@ Everything below is exported from `paybound`.
 |---|---|
 | `paymentTool({ wallet, client, approvals, decimals?, explorerTx? })` | Returns `{ definition, handle }`: a `pay_invoice` tool definition and its handler. |
 | `payInvoiceTool` | The JSON Schema tool definition on its own, in the OpenAI-compatible shape. |
+| `paymentTool({ ..., seal: { client, approvalFor?, tool?, agent? } })` | Hosted with Seal: Seal checks each payment before the vault is asked; the result carries Seal's signed record. |
+| `sealPaymentValues({ chainId, recipient, amount, token })` | The exact strings Seal checks for a vault payment, for the person's Seal approval. |
 
 **Output and serialisation**
 
@@ -95,7 +122,7 @@ Everything below is exported from `paybound`.
 
 **Constants and contracts:** `REASONS`, `REASON_TEXT`, `OUTCOMES`, `ALLOWED_CHAIN_IDS`, `assertAllowedChain`, `spendGuardVaultAbi`, `spendGuardVaultBytecode`, `testTokenAbi`, `testTokenBytecode`.
 
-**Types:** `Approval`, `SignedApproval`, `Signature`, `Request`, `SubmitResult`, `LogEntry`, `VaultSetup`, `ReasonName`, `OutcomeName`, `PaymentToolOptions`, `PaymentToolResult`.
+**Types:** `Approval`, `SignedApproval`, `Signature`, `Request`, `SubmitResult`, `LogEntry`, `VaultSetup`, `ReasonName`, `OutcomeName`, `PaymentToolOptions`, `PaymentToolResult`, `SealPaymentOptions`, `SealClientLike`, `SealDecisionLike`.
 
 Chain ids other than 97 (BSC testnet) and 31337 (local) are refused by the library.
 

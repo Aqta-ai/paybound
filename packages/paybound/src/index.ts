@@ -290,4 +290,4 @@ export { deployVault, type VaultSetup } from "./deploy.js";
 export { spendGuardVaultBytecode, testTokenAbi, testTokenBytecode } from "./abi.js";
 export { formatResult, printResult, REASON_TEXT } from "./card.js";
 
-export { paymentTool, payInvoiceTool, type PaymentToolOptions, type PaymentToolResult } from "./agent-tool.js";
+export { paymentTool, payInvoiceTool, sealPaymentValues, type PaymentToolOptions, type PaymentToolResult, type SealPaymentOptions, type SealClientLike, type SealDecisionLike } from "./agent-tool.js";

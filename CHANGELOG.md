@@ -17,6 +17,7 @@ Dates are UTC. Package versions are the ones published to npm and PyPI; the cont
 
 ## npm `paybound`
 
+- **0.1.4** (release candidate, not yet published): hosted with Seal. `paymentTool` takes an optional `seal` option: each payment is checked by Seal (`@aqta/seal`, optional peer dependency) before the vault is asked, nothing is submitted unless Seal allows it, and the result carries Seal's signed record, refusals included. New `sealPaymentValues`. README next step. No change to the vault, the approval format or the chain guard (BSC testnet and local chains).
 - **0.1.3** (2 Dec 2026): package homepage set to paybound.aqta.ai.
 - **0.1.2** (2 Dec 2026): README and package metadata.
 - **0.1.1** (28 Nov 2026): the `paybound` command installs, and `--help` works without a chain.
