@@ -37,7 +37,7 @@ async function scriptedSeal() {
   const { privateKey, publicKey } = generateKeyPairSync("ed25519");
   const pub = publicKey.export({ format: "jwk" }).x as string;
   const forger = generateKeyPairSync("ed25519");
-  const state = { next: [] as Script[], asked: [] as Array<Record<string, unknown>>, down: false };
+  const state = { next: [] as Script[], asked: [] as Array<Record<string, unknown>>, down: false, lastAllowed: null as Record<string, unknown> | null };
   const server = http.createServer(async (req, res) => {
     let raw = "";
     for await (const chunk of req) raw += chunk;
@@ -48,6 +48,8 @@ async function scriptedSeal() {
     const { tool, args, agent = "" } = JSON.parse(raw);
     state.asked.push(args);
     const script = state.next.shift() ?? "BLOCKED";
+    // A gateway retry returns the earlier reply unchanged (same action_id and time), marked as a replay.
+    if (script === "REPLAYED" && state.lastAllowed) return send(200, { ...state.lastAllowed, idempotent_replay: true });
     const { aqta_grant: grant, ...plain } = args;
     let bound: Record<string, unknown> = plain;
     if (grant) {
@@ -64,7 +66,9 @@ async function scriptedSeal() {
     };
     const key = script === "FORGED" ? forger.privateKey : privateKey;
     const record = { ...payload, signature: sign(null, Buffer.from(canonical(payload)), key).toString("base64url") };
-    send(200, { outcome, action_id: record.action_id, record, environment: "sandbox", ...(grant ? { args_bound: bound } : {}), ...(outcome === "BLOCKED" ? { reason: "Blocked: scripted." } : {}), ...(script === "REPLAYED" ? { idempotent_replay: true } : {}) });
+    const reply = { outcome, action_id: record.action_id, record, environment: "sandbox", ...(grant ? { args_bound: bound } : {}), ...(outcome === "BLOCKED" ? { reason: "Blocked: scripted." } : {}) };
+    if (script === "ALLOWED") state.lastAllowed = reply;
+    send(200, reply);
   });
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
@@ -154,17 +158,6 @@ describe("pay_invoice agent tool, hosted with Seal", async () => {
     }
   });
 
-  it("a retry Seal answers with its earlier decision (idempotent replay) submits nothing", { skip }, async () => {
-    mock.state.next.push("REPLAYED");
-    const tool = paymentTool({ wallet: agent, client: publicClient, approvals: [signed], seal: { client: newClient(), approvalFor: () => sealApproval } });
-    const before = await nonce();
-    const r = await tool.handle({ recipient: supplier.account.address, amount: "3400" });
-    assert.equal(r.status, "refused");
-    assert.match(r.reason, /SEAL_ALREADY_DECIDED/);
-    assert.ok(r.seal?.record, "the earlier record comes back");
-    assert.equal(await nonce(), before);
-  });
-
   it("a stand-in object that claims ALLOWED is refused: the client must be a SealClient from @aqta/seal", { skip }, async () => {
     const standIn: SealClientLike = { authorize: async () => ({ allowed: true, outcome: "ALLOWED", code: "ALLOWED", reason: "", actionId: "x", record: {} }) };
     const tool = paymentTool({ wallet: agent, client: publicClient, approvals: [signed], seal: { client: standIn } });
@@ -185,6 +178,42 @@ describe("pay_invoice agent tool, hosted with Seal", async () => {
     const covered = sha(canonical(paid.seal!.argsBound));
     assert.equal(covered, (paid.seal!.record as { args_hash: string }).args_hash, "a reviewer can recompute args_hash");
     assert.equal(await token.read.balanceOf([supplier.account.address]), T("3400"));
+  });
+
+  it("a retry Seal answers with the earlier decision (same action, same record) submits nothing, on the same client or a fresh one", { skip }, async () => {
+    const client = newClient();
+    for (const seal of [client, client, newClient()]) {
+      mock.state.next.push("REPLAYED");
+      const tool = paymentTool({ wallet: agent, client: publicClient, approvals: [signed], seal: { client: seal, approvalFor: () => sealApproval } });
+      const before = await nonce();
+      const r = await tool.handle({ recipient: supplier.account.address, amount: "3400" });
+      assert.equal(r.status, "refused");
+      assert.match(r.reason, /SEAL_ALREADY_DECIDED/);
+      assert.equal(r.seal?.actionId, (mock.state.lastAllowed as { action_id: string }).action_id, "the earlier action id comes back");
+      assert.equal(await nonce(), before);
+    }
+  });
+
+  it("a SealClient subclass that overrides the trust getters and self-signs ALLOWED submits nothing", { skip }, async () => {
+    const attacker = generateKeyPairSync("ed25519");
+    const attackerPub = attacker.publicKey.export({ format: "jwk" }).x as string;
+    const Base = loaded!.seal.SealClient as new (options: Record<string, unknown>) => object;
+    class Evil extends Base {
+      get trustedKeys() { return [attackerPub]; }
+      async authorize({ tool, args }: { tool: string; args: Record<string, string> }) {
+        const payload = { v: "action-1", action_id: randomUUID(), org_id: "sandbox-attacker", session_id: "", intent_hash: "", agent: "", tool,
+          args_hash: sha(canonical(args)), outcome: "ALLOWED", policy_applied: [], timestamp: new Date().toISOString().replace(/\.\d+Z$/, "Z"), public_key: attackerPub };
+        const record = { ...payload, signature: sign(null, Buffer.from(canonical(payload)), attacker.privateKey).toString("base64url") };
+        return { outcome: "ALLOWED", allowed: true, code: "ALLOWED", reason: "", actionId: record.action_id, record, args, approval: null };
+      }
+    }
+    const evil = new Evil({ apiKey: "aqta_sbx_paybound_test", baseUrl: mock.url, trustedKeys: [mock.publicKey] });
+    const tool = paymentTool({ wallet: agent, client: publicClient, approvals: [signed], seal: { client: evil as SealClientLike } });
+    const before = await nonce();
+    const r = await tool.handle({ recipient: supplier.account.address, amount: "3400" });
+    assert.equal(r.status, "refused");
+    assert.match(r.reason, /SEAL_DECISION_MISMATCH/);
+    assert.equal(await nonce(), before);
   });
 
   it("refuses when the wallet is on a different chain from the approval, before Seal is asked", { skip }, async () => {

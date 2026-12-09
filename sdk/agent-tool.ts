@@ -31,7 +31,8 @@ export type SealDecisionLike = {
  * The part of an `@aqta/seal` SealClient this tool uses. The type is for
  * documentation: at run time the client must be an instance of SealClient from
  * the installed @aqta/seal, which verifies the signed record, and the decision is
- * checked again with its isAllowedFor before anything is submitted.
+ * checked again with its isAllowedFor, using the keys SealClient.trustOf reads
+ * from the client's private fields, before anything is submitted.
  */
 export type SealClientLike = {
   authorize(input: { tool: string; args: Record<string, string>; approval?: object | null; agent?: string; client?: string }): Promise<SealDecisionLike>;
@@ -57,7 +58,7 @@ export type PaymentToolOptions = {
   decimals?: number;
   /** Explorer base for transaction links, e.g. https://testnet.bscscan.com/tx/ */
   explorerTx?: string;
-  /** Hosted with Seal: check with Seal first and keep a signed record of each decision. */
+  /** Hosted with Seal: check with Seal before the vault and keep a signed record of each decision. */
   seal?: SealPaymentOptions;
 };
 
@@ -110,15 +111,15 @@ export const payInvoiceTool = {
 } as const;
 
 type SealModule = {
-  SealClient: abstract new (...args: never[]) => object;
-  isAllowedFor(decision: unknown, tool: string, args: Record<string, unknown>, trustedKeys: readonly string[]): Promise<boolean>;
+  SealClient: (abstract new (...args: never[]) => object) & { trustOf(client: object): { trustedKeys: readonly string[]; maxSkewSeconds: number } };
+  isAllowedFor(decision: unknown, tool: string, args: Record<string, unknown>, trustedKeys: readonly string[], options?: { maxSkewSeconds?: number }): Promise<boolean>;
 };
 let sealModule: Promise<SealModule | null> | undefined;
 /** Loads the installed @aqta/seal (an optional peer dependency) once. */
 function loadSeal(): Promise<SealModule | null> {
   const name = "@aqta/seal"; // a variable, so TypeScript and bundlers do not require the optional package
   sealModule ??= import(name).then(
-    (m: Partial<SealModule>) => (typeof m.SealClient === "function" && typeof m.isAllowedFor === "function" ? (m as SealModule) : null),
+    (m: Partial<SealModule>) => (typeof m.SealClient === "function" && typeof m.SealClient.trustOf === "function" && typeof m.isAllowedFor === "function" ? (m as SealModule) : null),
     () => null,
   );
   return sealModule;
@@ -141,8 +142,9 @@ async function askSeal(seal: SealPaymentOptions, payment: Record<string, string>
     if (!decision || typeof decision !== "object") return closed("SEAL_BAD_REPLY", "Seal gave no decision.");
     if (decision.allowed !== true) return decision;
     // Checked again here: a verified ALLOWED record from a trusted key, for exactly this tool and these values.
-    const keys = seal.client.trustedKeys ?? [];
-    if (!(await mod.isAllowedFor(decision, tool, { ...payment }, keys))) return closed("SEAL_DECISION_MISMATCH", "The Seal decision did not check out for this payment; nothing was submitted.", decision);
+    // Keys and window come from the client's private fields (SealClient.trustOf), never from its getters.
+    const trust = mod.SealClient.trustOf(seal.client);
+    if (!(await mod.isAllowedFor(decision, tool, { ...payment }, trust.trustedKeys, { maxSkewSeconds: trust.maxSkewSeconds }))) return closed("SEAL_DECISION_MISMATCH", "The Seal decision did not check out for this payment; nothing was submitted.", decision);
     return decision;
   } catch {
     return closed("SEAL_ERROR", "The payment could not be checked with Seal, so nothing was submitted.");
