@@ -8,11 +8,14 @@
 // Seal before the vault is asked. Seal returns a signed record of every
 // decision, refusals included, that anyone can verify offline. If Seal refuses,
 // cannot be reached or answers anything but a verified ALLOWED, nothing is
-// submitted to the vault.
+// submitted to the vault. The check itself runs inside the separate, optional
+// @aqta/seal package and the Seal service, under their own terms: this file
+// calls their public API and contains none of Seal's logic, and the Apache-2.0
+// licence of this file grants nothing in Seal.
 import { getAddress, isAddress, parseUnits, zeroAddress, type Address, type Hex, type PublicClient, type WalletClient } from "viem";
 import { assertAllowedChain, submit, type SignedApproval } from "./index.js";
 
-/** The part of an `@aqta/seal` SealClient this tool uses. */
+/** The part of an `@aqta/seal` decision this tool reads. */
 export type SealDecisionLike = {
   allowed: boolean;
   outcome: string;
@@ -20,9 +23,19 @@ export type SealDecisionLike = {
   reason: string;
   actionId: string | null;
   record: object | null;
+  args?: Readonly<Record<string, unknown>>;
+  argsBound?: Readonly<Record<string, unknown>>;
+  approval?: object | null;
 };
+/**
+ * The part of an `@aqta/seal` SealClient this tool uses. The type is for
+ * documentation: at run time the client must be an instance of SealClient from
+ * the installed @aqta/seal, which verifies the signed record, and the decision is
+ * checked again with its isAllowedFor before anything is submitted.
+ */
 export type SealClientLike = {
   authorize(input: { tool: string; args: Record<string, string>; approval?: object | null; agent?: string; client?: string }): Promise<SealDecisionLike>;
+  readonly trustedKeys?: readonly string[];
 };
 
 export type SealPaymentOptions = {
@@ -44,7 +57,7 @@ export type PaymentToolOptions = {
   decimals?: number;
   /** Explorer base for transaction links, e.g. https://testnet.bscscan.com/tx/ */
   explorerTx?: string;
-  /** Hosted with Seal: check with Seal first and keep a signed record of each decision. */
+  /** Hosted with Seal: check with Seal before the vault and keep a signed record of each decision. */
   seal?: SealPaymentOptions;
 };
 
@@ -53,8 +66,12 @@ export type PaymentToolResult = {
   reason: string;
   tx?: Hex;
   link?: string;
-  /** With `seal`: Seal's decision and its signed record, for refusals too. */
-  seal?: { outcome: string; code: string; actionId: string | null; record: object | null };
+  /**
+   * With `seal`: Seal's decision and its signed record, for refusals too. Keep
+   * `record`, `args`, `argsBound` and `approval` together: with them a reviewer
+   * can recompute the record's args_hash and check the approval.
+   */
+  seal?: { outcome: string; code: string; actionId: string | null; record: object | null; args?: Readonly<Record<string, unknown>>; argsBound?: Readonly<Record<string, unknown>>; approval?: object | null };
 };
 
 /**
@@ -79,7 +96,7 @@ export const payInvoiceTool = {
   function: {
     name: "pay_invoice",
     description:
-      "Pay a supplier from the payment vault. Only payments a person approved will go through; anything else is refused on chain and the reason is returned.",
+      "Pay a supplier from the payment vault. A payment a person approved goes through; anything else is refused on chain and the reason is returned.",
     parameters: {
       type: "object",
       properties: {
@@ -92,8 +109,27 @@ export const payInvoiceTool = {
   },
 } as const;
 
+type SealModule = {
+  SealClient: abstract new (...args: never[]) => object;
+  isAllowedFor(decision: unknown, tool: string, args: Record<string, unknown>, trustedKeys: readonly string[]): Promise<boolean>;
+};
+let sealModule: Promise<SealModule | null> | undefined;
+/** Loads the installed @aqta/seal (an optional peer dependency) once. */
+function loadSeal(): Promise<SealModule | null> {
+  const name = "@aqta/seal"; // a variable, so TypeScript and bundlers do not require the optional package
+  sealModule ??= import(name).then(
+    (m: Partial<SealModule>) => (typeof m.SealClient === "function" && typeof m.isAllowedFor === "function" ? (m as SealModule) : null),
+    () => null,
+  );
+  return sealModule;
+}
+
 async function askSeal(seal: SealPaymentOptions, payment: Record<string, string>): Promise<SealDecisionLike> {
-  const closed = (code: string, reason: string): SealDecisionLike => ({ allowed: false, outcome: "UNAVAILABLE", code, reason, actionId: null, record: null });
+  const closed = (code: string, reason: string, decision?: SealDecisionLike): SealDecisionLike => ({ allowed: false, outcome: decision?.outcome ?? "UNAVAILABLE", code, reason, actionId: decision?.actionId ?? null, record: decision?.record ?? null });
+  const mod = await loadSeal();
+  if (!mod) return closed("SEAL_NOT_INSTALLED", "Install @aqta/seal to use the seal option; nothing was submitted.");
+  if (!(seal.client instanceof mod.SealClient)) return closed("SEAL_CLIENT_REFUSED", "seal.client must be a SealClient from @aqta/seal; nothing was submitted.");
+  const tool = seal.tool ?? "payments.transfer";
   let approval: object | null = null;
   try {
     approval = (await seal.approvalFor?.(payment)) ?? null;
@@ -101,8 +137,13 @@ async function askSeal(seal: SealPaymentOptions, payment: Record<string, string>
     return closed("APPROVAL_LOOKUP_FAILED", "The Seal approval could not be looked up, so nothing was submitted.");
   }
   try {
-    const decision = await seal.client.authorize({ tool: seal.tool ?? "payments.transfer", args: { ...payment }, approval, agent: seal.agent ?? "paybound-agent", client: "paybound" });
-    return decision && typeof decision === "object" ? decision : closed("SEAL_BAD_REPLY", "Seal gave no decision.");
+    const decision = await seal.client.authorize({ tool, args: { ...payment }, approval, agent: seal.agent ?? "paybound-agent", client: "paybound" });
+    if (!decision || typeof decision !== "object") return closed("SEAL_BAD_REPLY", "Seal gave no decision.");
+    if (decision.allowed !== true) return decision;
+    // Checked again here: a verified ALLOWED record from a trusted key, for exactly this tool and these values.
+    const keys = seal.client.trustedKeys ?? [];
+    if (!(await mod.isAllowedFor(decision, tool, { ...payment }, keys))) return closed("SEAL_DECISION_MISMATCH", "The Seal decision did not check out for this payment; nothing was submitted.", decision);
+    return decision;
   } catch {
     return closed("SEAL_ERROR", "The payment could not be checked with Seal, so nothing was submitted.");
   }
@@ -123,10 +164,20 @@ export function paymentTool(opts: PaymentToolOptions) {
     // approval anyway: the vault refuses it (RecipientMismatch) and the attempt is on record.
     const signed = opts.approvals.find((s) => s.approval.recipient.toLowerCase() === recipient.toLowerCase()) ?? opts.approvals[0];
     assertAllowedChain(signed.chainId);
+    // The approval, the wallet and the client must all be on one chain before anyone is asked.
+    const [walletChain, clientChain] = await Promise.all([opts.wallet.getChainId(), opts.client.getChainId()]);
+    if (walletChain !== signed.chainId || clientChain !== signed.chainId) {
+      return { status: "refused", reason: `chain mismatch: the approval is for chain ${signed.chainId}, the wallet is on ${walletChain} and the client reads ${clientChain}; nothing was submitted` };
+    }
     let sealPart: PaymentToolResult["seal"];
     if (opts.seal) {
       const decision = await askSeal(opts.seal, sealPaymentValues({ chainId: signed.chainId, recipient, amount, token: signed.approval.token }));
-      sealPart = { outcome: decision.outcome, code: decision.code, actionId: decision.actionId, record: decision.record };
+      sealPart = {
+        outcome: decision.outcome, code: decision.code, actionId: decision.actionId, record: decision.record,
+        ...(decision.args ? { args: decision.args } : {}),
+        ...(decision.argsBound ? { argsBound: decision.argsBound } : {}),
+        ...(decision.approval !== undefined ? { approval: decision.approval } : {}),
+      };
       if (decision.allowed !== true || decision.outcome !== "ALLOWED") {
         return { status: "refused", reason: `Seal: ${decision.code}. ${decision.reason}`, seal: sealPart };
       }

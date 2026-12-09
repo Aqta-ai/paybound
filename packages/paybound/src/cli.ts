@@ -42,7 +42,7 @@ const COMMANDS = ["approve", "cosign", "check", "submit", "log"];
 if (!cmd || !COMMANDS.includes(cmd)) {
   console.log(
     [
-      "paybound: AI agents pay only what a person approved (BNB Smart Chain testnet, not audited)",
+      "paybound: AI agents pay what a person approved; the vault refuses the rest (BNB Smart Chain testnet, not audited)",
       "",
       "usage: paybound <command> [--flag value]",
       "commands: " + COMMANDS.join(", "),

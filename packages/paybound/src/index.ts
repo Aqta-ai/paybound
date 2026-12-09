@@ -71,8 +71,15 @@ export const ALLOWED_CHAIN_IDS = new Set([97, 31337]);
 
 export function assertAllowedChain(chainId: number): void {
   if (!ALLOWED_CHAIN_IDS.has(chainId)) {
-    throw new Error(`chain ${chainId} is not allowed: this project runs on BSC testnet (97) or a local chain only`);
+    throw new Error(`chain ${chainId} is not allowed: this project runs on BSC testnet (97) or a local chain (31337)`);
   }
+}
+
+/** Reads the chain a client is connected to and refuses any chain outside ALLOWED_CHAIN_IDS. */
+export async function assertClientChain(client: { getChainId(): Promise<number> }): Promise<number> {
+  const chainId = await client.getChainId();
+  assertAllowedChain(chainId);
+  return chainId;
 }
 
 export const APPROVAL_TYPES = {
@@ -138,6 +145,7 @@ export async function signApproval(
   approval: Approval,
   account?: Account | Address,
 ): Promise<Signature> {
+  assertAllowedChain(chainId);
   const acct = account ?? wallet.account;
   if (!acct) throw new Error("wallet has no account");
   const signature = await wallet.signTypedData({
@@ -168,6 +176,7 @@ export async function checkRequest(
   signed: { approval: Approval; signatures: Signature[] },
   request: Request,
 ): Promise<ReasonName> {
+  await assertClientChain(client);
   const [reason] = (await client.readContract({
     address: vault,
     abi: spendGuardVaultAbi,
@@ -194,6 +203,9 @@ export async function submit(
 ): Promise<SubmitResult> {
   const account = wallet.account;
   if (!account) throw new Error("wallet has no account");
+  const chainId = await assertClientChain(client);
+  const walletChainId = await wallet.getChainId();
+  if (walletChainId !== chainId) throw new Error(`the wallet is on chain ${walletChainId} but the client reads chain ${chainId}; nothing was submitted`);
   const txHash = await wallet.writeContract({
     address: vault,
     abi: spendGuardVaultAbi,
@@ -234,6 +246,7 @@ export async function readLog(
   fromBlock: bigint = 0n,
   opts: { chunk?: bigint } = {},
 ): Promise<LogEntry[]> {
+  await assertClientChain(client);
   // Public RPCs cap getLogs ranges, so read in chunks when asked (BSC testnet: 5,000 blocks).
   let logs;
   if (opts.chunk) {

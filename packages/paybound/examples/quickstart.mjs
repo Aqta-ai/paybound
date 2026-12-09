@@ -9,19 +9,14 @@
 // For BSC testnet: set RPC_URL to a testnet RPC and the four *_KEY variables
 // to funded testnet keys. Mainnet is refused by the library.
 import { createPublicClient, createWalletClient, http, parseUnits, defineChain } from "viem";
-import { privateKeyToAccount } from "viem/accounts";
-import { deployVault, newApproval, signApproval, submit, requestFor, printResult, testTokenAbi, testTokenBytecode } from "paybound";
+import { mnemonicToAccount, privateKeyToAccount } from "viem/accounts";
+import { approvalDigest, deployVault, newApproval, signApproval, submit, requestFor, printResult, testTokenAbi, testTokenBytecode } from "paybound";
 
 const rpc = process.env.RPC_URL ?? "http://127.0.0.1:8545";
-// Well-known local development keys (Hardhat/Anvil accounts 0-3). Never use them on a public network.
-const DEV = [
-  "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80",
-  "0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d",
-  "0x5de4111afa1a4b94908f83103eb1f1706367c2e68ca870fc3fb9a804cdab365a",
-  "0x7c852118294e51e653712a81e05800f419141751be58f605c371e15141b007a6",
-];
-const key = (name, i) => process.env[name] ?? DEV[i];
-const [owner, approver, agent, guardian] = ["OWNER_KEY", "APPROVER_KEY", "AGENT_KEY", "GUARDIAN_KEY"].map((n, i) => privateKeyToAccount(key(n, i)));
+// Without *_KEY variables: the public Hardhat/Anvil development mnemonic, accounts 0-3. Never use it on a public network.
+const DEV_MNEMONIC = "test test test test test test test test test test test junk";
+const [owner, approver, agent, guardian] = ["OWNER_KEY", "APPROVER_KEY", "AGENT_KEY", "GUARDIAN_KEY"].map((n, i) =>
+  process.env[n] ? privateKeyToAccount(process.env[n]) : mnemonicToAccount(DEV_MNEMONIC, { addressIndex: i }));
 
 const probe = createPublicClient({ transport: http(rpc) });
 const chain = defineChain({ id: await probe.getChainId(), name: "chain", nativeCurrency: { name: "BNB", symbol: "BNB", decimals: 18 }, rpcUrls: { default: { http: [rpc] } } });
@@ -45,7 +40,7 @@ console.log(`vault ${vault} holds 10,000 test USD\n`);
 
 // 2. A person approves one exact payment: 3,400 to the supplier, once.
 const approval = newApproval({ agent: agent.address, token, recipient: SUPPLIER, amount: T("3400") });
-const signed = { approval, signatures: [await signApproval(as(approver), vault, chain.id, approval)] };
+const signed = { vault, chainId: chain.id, approval, digest: approvalDigest(vault, chain.id, approval), signatures: [await signApproval(as(approver), vault, chain.id, approval)] };
 
 // 3. The agent acts. A tricked or buggy agent cannot stretch the approval.
 const attempts = [
