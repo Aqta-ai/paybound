@@ -22,7 +22,7 @@ export type SealDecisionLike = {
   record: object | null;
 };
 export type SealClientLike = {
-  authorize(input: { tool: string; args: Record<string, string>; approval?: object | null; agent?: string }): Promise<SealDecisionLike>;
+  authorize(input: { tool: string; args: Record<string, string>; approval?: object | null; agent?: string; client?: string }): Promise<SealDecisionLike>;
 };
 
 export type SealPaymentOptions = {
@@ -101,7 +101,7 @@ async function askSeal(seal: SealPaymentOptions, payment: Record<string, string>
     return closed("APPROVAL_LOOKUP_FAILED", "The Seal approval could not be looked up, so nothing was submitted.");
   }
   try {
-    const decision = await seal.client.authorize({ tool: seal.tool ?? "payments.transfer", args: { ...payment }, approval, agent: seal.agent ?? "paybound-agent" });
+    const decision = await seal.client.authorize({ tool: seal.tool ?? "payments.transfer", args: { ...payment }, approval, agent: seal.agent ?? "paybound-agent", client: "paybound" });
     return decision && typeof decision === "object" ? decision : closed("SEAL_BAD_REPLY", "Seal gave no decision.");
   } catch {
     return closed("SEAL_ERROR", "The payment could not be checked with Seal, so nothing was submitted.");
