@@ -1,0 +1,17 @@
+Paybound
+Copyright 2026 Aqta Technologies Limited
+
+This product includes software developed by others:
+- OpenZeppelin Contracts (MIT licence), https://github.com/OpenZeppelin/openzeppelin-contracts
+- forge-std (MIT or Apache-2.0), https://github.com/foundry-rs/forge-std
+- viem (MIT licence), https://github.com/wevm/viem
+- abitype (MIT licence), https://github.com/wevm/abitype
+- @noble/curves, @noble/hashes and @noble/ciphers (MIT licence), https://github.com/paulmillr/noble-curves, https://github.com/paulmillr/noble-hashes and https://github.com/paulmillr/noble-ciphers
+- Lucide icons (ISC licence), https://lucide.dev, in demo/web/icons/ (licence text in demo/web/icons/LICENSE-lucide)
+- qrcode (MIT licence), https://github.com/soldair/node-qrcode
+
+The Rón mascot artwork (demo/web/ron.png), the brand assets in site/media/ (the Aqta logo, the Paybound mark, the Rón images and the slide images) and the Aqta, Seal and Paybound names and marks are not licensed under Apache-2.0. All rights reserved by Aqta Technologies Limited.
+
+This demo bundles three.js r187 (MIT License, Copyright 2010-2026 three.js authors), see demo/web/vendor/THREE-LICENSE.txt.
+
+Patents: the Apache-2.0 patent licence (section 3) covers contributions to Paybound itself. The optional @aqta/seal package and the Seal service are not part of Paybound, are not licensed under Apache-2.0 and receive no patent licence through it. Paybound calls the public @aqta/seal API and contains none of Seal's logic. Seal is patent pending.

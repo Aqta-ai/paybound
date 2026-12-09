@@ -32,7 +32,7 @@ async function loadSeal(): Promise<{ seal: Seal; wallet: Seal } | null> {
   }
 }
 
-type Script = "ALLOWED" | "BLOCKED" | "FORGED" | "OTHER_ARGS";
+type Script = "ALLOWED" | "BLOCKED" | "FORGED" | "OTHER_ARGS" | "REPLAYED";
 async function scriptedSeal() {
   const { privateKey, publicKey } = generateKeyPairSync("ed25519");
   const pub = publicKey.export({ format: "jwk" }).x as string;
@@ -64,7 +64,7 @@ async function scriptedSeal() {
     };
     const key = script === "FORGED" ? forger.privateKey : privateKey;
     const record = { ...payload, signature: sign(null, Buffer.from(canonical(payload)), key).toString("base64url") };
-    send(200, { outcome, action_id: record.action_id, record, environment: "sandbox", ...(grant ? { args_bound: bound } : {}), ...(outcome === "BLOCKED" ? { reason: "Blocked: scripted." } : {}) });
+    send(200, { outcome, action_id: record.action_id, record, environment: "sandbox", ...(grant ? { args_bound: bound } : {}), ...(outcome === "BLOCKED" ? { reason: "Blocked: scripted." } : {}), ...(script === "REPLAYED" ? { idempotent_replay: true } : {}) });
   });
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
@@ -152,6 +152,17 @@ describe("pay_invoice agent tool, hosted with Seal", async () => {
       assert.match(r.reason, new RegExp(code), script);
       assert.equal(await nonce(), before, script);
     }
+  });
+
+  it("a retry Seal answers with its earlier decision (idempotent replay) submits nothing", { skip }, async () => {
+    mock.state.next.push("REPLAYED");
+    const tool = paymentTool({ wallet: agent, client: publicClient, approvals: [signed], seal: { client: newClient(), approvalFor: () => sealApproval } });
+    const before = await nonce();
+    const r = await tool.handle({ recipient: supplier.account.address, amount: "3400" });
+    assert.equal(r.status, "refused");
+    assert.match(r.reason, /SEAL_ALREADY_DECIDED/);
+    assert.ok(r.seal?.record, "the earlier record comes back");
+    assert.equal(await nonce(), before);
   });
 
   it("a stand-in object that claims ALLOWED is refused: the client must be a SealClient from @aqta/seal", { skip }, async () => {
