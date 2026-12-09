@@ -9,13 +9,13 @@
 // decision, refusals included, that anyone can verify offline. If Seal refuses,
 // cannot be reached or answers anything but a verified ALLOWED, nothing is
 // submitted to the vault. The check itself runs inside the separate, optional
-// @aqta/seal package and the Seal service, under their own terms: this file
+// aqta-seal package and the Seal service, under their own terms: this file
 // calls their public API and contains none of Seal's logic, and the Apache-2.0
 // licence of this file grants nothing in Seal.
 import { getAddress, isAddress, parseUnits, zeroAddress, type Address, type Hex, type PublicClient, type WalletClient } from "viem";
 import { assertAllowedChain, submit, type SignedApproval } from "./index.js";
 
-/** The part of an `@aqta/seal` decision this tool reads. */
+/** The part of an `aqta-seal` decision this tool reads. */
 export type SealDecisionLike = {
   allowed: boolean;
   outcome: string;
@@ -28,9 +28,9 @@ export type SealDecisionLike = {
   approval?: object | null;
 };
 /**
- * The part of an `@aqta/seal` SealClient this tool uses. The type is for
+ * The part of an `aqta-seal` SealClient this tool uses. The type is for
  * documentation: at run time the client must be an instance of SealClient from
- * the installed @aqta/seal, which verifies the signed record, and the decision is
+ * the installed aqta-seal, which verifies the signed record, and the decision is
  * checked again with its isAllowedFor, using the keys SealClient.trustOf reads
  * from the client's private fields, before anything is submitted.
  */
@@ -40,9 +40,9 @@ export type SealClientLike = {
 };
 
 export type SealPaymentOptions = {
-  /** `new SealClient()` from `@aqta/seal`, with your Seal API key. */
+  /** `new SealClient()` from `aqta-seal`, with your Seal API key. */
   client: SealClientLike;
-  /** The person's Seal approval for this payment (`signApproval` from `@aqta/seal`, values from `sealPaymentValues`). */
+  /** The person's Seal approval for this payment (`signApproval` from `aqta-seal`, values from `sealPaymentValues`). */
   approvalFor?: (payment: Record<string, string>) => object | null | undefined | Promise<object | null | undefined>;
   /** Default "payments.transfer". */
   tool?: string;
@@ -77,7 +77,7 @@ export type PaymentToolResult = {
 
 /**
  * The exact values Seal checks for a vault payment, as strings. They match
- * `paymentValues` in `@aqta/seal/wallet` and the Seal Sandbox payment rule:
+ * `paymentValues` in `aqta-seal/wallet` and the Seal Sandbox payment rule:
  * lowercase addresses, the chain in the account, the amount in base units.
  */
 export function sealPaymentValues(p: { chainId: number; recipient: Address; amount: bigint; token: Address }): Record<string, string> {
@@ -115,9 +115,9 @@ type SealModule = {
   isAllowedFor(decision: unknown, tool: string, args: Record<string, unknown>, trustedKeys: readonly string[], options?: { maxSkewSeconds?: number }): Promise<boolean>;
 };
 let sealModule: Promise<SealModule | null> | undefined;
-/** Loads the installed @aqta/seal (an optional peer dependency) once. */
+/** Loads the installed aqta-seal (an optional peer dependency) once. */
 function loadSeal(): Promise<SealModule | null> {
-  const name = "@aqta/seal"; // a variable, so TypeScript and bundlers do not require the optional package
+  const name = "aqta-seal"; // a variable, so TypeScript and bundlers do not require the optional package
   sealModule ??= import(name).then(
     (m: Partial<SealModule>) => (typeof m.SealClient === "function" && typeof m.SealClient.trustOf === "function" && typeof m.isAllowedFor === "function" ? (m as SealModule) : null),
     () => null,
@@ -128,8 +128,8 @@ function loadSeal(): Promise<SealModule | null> {
 async function askSeal(seal: SealPaymentOptions, payment: Record<string, string>): Promise<SealDecisionLike> {
   const closed = (code: string, reason: string, decision?: SealDecisionLike): SealDecisionLike => ({ allowed: false, outcome: decision?.outcome ?? "UNAVAILABLE", code, reason, actionId: decision?.actionId ?? null, record: decision?.record ?? null });
   const mod = await loadSeal();
-  if (!mod) return closed("SEAL_NOT_INSTALLED", "Install @aqta/seal to use the seal option; nothing was submitted.");
-  if (!(seal.client instanceof mod.SealClient)) return closed("SEAL_CLIENT_REFUSED", "seal.client must be a SealClient from @aqta/seal; nothing was submitted.");
+  if (!mod) return closed("SEAL_NOT_INSTALLED", "Install aqta-seal to use the seal option; nothing was submitted.");
+  if (!(seal.client instanceof mod.SealClient)) return closed("SEAL_CLIENT_REFUSED", "seal.client must be a SealClient from aqta-seal; nothing was submitted.");
   const tool = seal.tool ?? "payments.transfer";
   let approval: object | null = null;
   try {
@@ -154,7 +154,7 @@ async function askSeal(seal: SealPaymentOptions, payment: Record<string, string>
 /** Returns the tool definition and a handler to run when the model calls it. */
 export function paymentTool(opts: PaymentToolOptions) {
   if (!opts.approvals.length) throw new Error("paymentTool needs at least one signed approval");
-  if (opts.seal && typeof opts.seal.client?.authorize !== "function") throw new Error("seal.client must be a SealClient from @aqta/seal");
+  if (opts.seal && typeof opts.seal.client?.authorize !== "function") throw new Error("seal.client must be a SealClient from aqta-seal");
   const decimals = opts.decimals ?? 18;
   async function handle(args: { recipient?: unknown; amount?: unknown }): Promise<PaymentToolResult> {
     if (typeof args.recipient !== "string" || !isAddress(args.recipient)) return { status: "invalid", reason: "recipient is not an address" };

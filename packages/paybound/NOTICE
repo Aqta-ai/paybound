@@ -5,4 +5,4 @@ This package includes contract bytecode compiled from OpenZeppelin Contracts (MI
 
 The Aqta, Seal and Paybound names and marks are not licensed under Apache-2.0. All rights reserved by Aqta Technologies Limited.
 
-Patents: the Apache-2.0 patent licence (section 3) covers contributions to Paybound itself. The optional @aqta/seal package and the Seal service are not part of Paybound, are not licensed under Apache-2.0 and receive no patent licence through it. Paybound calls the public @aqta/seal API and contains none of Seal's logic. Seal is patent pending.
+Patents: the Apache-2.0 patent licence (section 3) covers contributions to Paybound itself. The optional aqta-seal package and the Seal service are not part of Paybound, are not licensed under Apache-2.0 and receive no patent licence through it. Paybound calls the public aqta-seal API and contains none of Seal's logic. Seal is patent pending.

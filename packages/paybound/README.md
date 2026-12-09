@@ -47,10 +47,10 @@ More, each one run in CI against a local chain:
 
 ## Next step: hosted with Seal
 
-The vault refuses on chain. Hosted with Seal adds a check before the vault is asked, and a signed record of every decision, refusals included, that anyone can verify offline with `npx aqta-verify-receipt`. Start with a free sandbox key (Node.js 22 or later for `@aqta/seal`); plans cover production, and teams moving real money can [start a pilot](https://aqta.ai/pilots).
+The vault refuses on chain. Hosted with Seal adds a check before the vault is asked, and a signed record of every decision, refusals included, that anyone can verify offline with `npx aqta-verify-receipt`. Start with a free sandbox key (Node.js 22 or later for `aqta-seal`); plans cover production, and teams moving real money can [start a pilot](https://aqta.ai/pilots).
 
 ```sh
-npm install @aqta/seal                       # Node.js 22 or later
+npm install aqta-seal                       # Node.js 22 or later
 export SEAL_API_KEY=aqta_sbx_...             # free sandbox key: https://app.aqta.ai/try
 export SEAL_APPROVER_SETUP_KEY=aqta_sba_...  # shown with it; keep it away from the agent
 ```
@@ -58,7 +58,7 @@ export SEAL_APPROVER_SETUP_KEY=aqta_sba_...  # shown with it; keep it away from 
 Continuing from `pay.mjs` above, with a fresh approval (`signed`, as built there):
 
 ```js
-import { SealClient, createApprover, registerApprover, signApproval as sealApprove } from "@aqta/seal";
+import { SealClient, createApprover, registerApprover, signApproval as sealApprove } from "aqta-seal";
 import { paymentTool, sealPaymentValues } from "paybound";
 
 // The person approves the same payment in Seal, over the exact values Seal checks.
@@ -75,7 +75,7 @@ await tool.handle({ recipient: approval.recipient, amount: "1" });
 // { status: "paid", reason: "Ok", tx: "0x...", seal: { outcome: "ALLOWED", record: {...}, args, argsBound, approval } }
 ```
 
-If Seal refuses, cannot be reached or answers with anything but a verified allow, nothing is submitted to the vault. `seal.client` must be a `SealClient` from `@aqta/seal`: it checks the signed record against a pinned key, and the tool checks the decision again before submitting. The wallet, the client and the approval must be on one chain. Keep `record`, `args`, `argsBound` and `approval` from `result.seal` together as the evidence. Save `result.seal.record` and check it with `npx aqta-verify-receipt record.json --profile action-1 --key <key>`; the [`@aqta/seal` README](https://www.npmjs.com/package/@aqta/seal) has the five-minute walkthrough and the approval steps.
+If Seal refuses, cannot be reached or answers with anything but a verified allow, nothing is submitted to the vault. `seal.client` must be a `SealClient` from `aqta-seal`: it checks the signed record against a pinned key, and the tool checks the decision again before submitting. The wallet, the client and the approval must be on one chain. Keep `record`, `args`, `argsBound` and `approval` from `result.seal` together as the evidence. Save `result.seal.record` and check it with `npx aqta-verify-receipt record.json --profile action-1 --key <key>`; the [`aqta-seal` README](https://www.npmjs.com/package/aqta-seal) has the five-minute walkthrough and the approval steps.
 
 ## What the vault refuses
 
@@ -152,4 +152,4 @@ Environment: `RPC_URL`, `APPROVER_PRIVATE_KEY` (approve, cosign), `AGENT_PRIVATE
 - Python package with the same contract and identical digests: [`pip install paybound`](https://pypi.org/project/paybound/).
 - Security reports: [SECURITY.md](https://github.com/Aqta-ai/paybound/blob/main/SECURITY.md).
 
-Maintained by Aqta. Apache-2.0. The Apache-2.0 patent licence covers Paybound's own code. `@aqta/seal` is a separate, optional package under its own licence, which grants no patent licence; nothing in Paybound licenses Seal or the Seal service.
+Maintained by Aqta. Apache-2.0. The Apache-2.0 patent licence covers Paybound's own code. `aqta-seal` is a separate, optional package under its own licence, which grants no patent licence; nothing in Paybound licenses Seal or the Seal service.

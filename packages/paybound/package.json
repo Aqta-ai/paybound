@@ -27,10 +27,10 @@
   },
   "peerDependencies": {
     "viem": "^2.21.0",
-    "@aqta/seal": "^0.2.0"
+    "aqta-seal": "^0.2.0"
   },
   "peerDependenciesMeta": {
-    "@aqta/seal": {
+    "aqta-seal": {
       "optional": true
     }
   },

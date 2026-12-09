@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Hosted with Seal: the payment tool asks Seal before the vault, and submits nothing unless Seal allows it.
-// These tests run the real @aqta/seal client (an optional peer dependency) against a scripted local
+// These tests run the real aqta-seal client (an optional peer dependency) against a scripted local
 // stand-in for the Seal API that signs real ACTION-v1 records with a throwaway key. The stand-in has
-// no payment rule of its own: each test scripts the outcome. When @aqta/seal is not installed the
+// no payment rule of its own: each test scripts the outcome. When aqta-seal is not installed the
 // Seal tests are skipped and say so.
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
@@ -24,7 +24,7 @@ const sha = (s: string) => createHash("sha256").update(s, "utf8").digest("hex");
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Seal = any;
 async function loadSeal(): Promise<{ seal: Seal; wallet: Seal } | null> {
-  const names = ["@aqta/seal", "@aqta/seal/wallet"]; // variables: the package is optional and may be absent in CI
+  const names = ["aqta-seal", "aqta-seal/wallet"]; // variables: the package is optional and may be absent in CI
   try {
     return { seal: await import(names[0]), wallet: await import(names[1]) };
   } catch {
@@ -78,7 +78,7 @@ async function scriptedSeal() {
 
 describe("pay_invoice agent tool, hosted with Seal", async () => {
   const loaded = await loadSeal();
-  const skip = loaded ? false : "@aqta/seal is not installed (optional peer dependency)";
+  const skip = loaded ? false : "aqta-seal is not installed (optional peer dependency)";
   const { viem } = await network.create();
   const publicClient = await viem.getPublicClient();
   const [owner, approver, guardian, agent, supplier, attacker] = await viem.getWalletClients();
@@ -106,7 +106,7 @@ describe("pay_invoice agent tool, hosted with Seal", async () => {
   });
   after(async () => { if (mock) await mock.close(); });
 
-  it("sealPaymentValues matches paymentValues in @aqta/seal/wallet byte for byte", { skip }, () => {
+  it("sealPaymentValues matches paymentValues in aqta-seal/wallet byte for byte", { skip }, () => {
     const cases = [
       { chainId: 97, recipient: "0xc2177666CF501222986A3c447f03327F9D366cc6" as Address, amount: 3400n, token: "0x190d9e1a4d9193371aa7b884db61bd93e71ae146" as Address },
       { chainId: 31337, recipient: "0x1111111111111111111111111111111111111111" as Address, amount: 1n, token: "0x0000000000000000000000000000000000000000" as Address },
@@ -158,7 +158,7 @@ describe("pay_invoice agent tool, hosted with Seal", async () => {
     }
   });
 
-  it("a stand-in object that claims ALLOWED is refused: the client must be a SealClient from @aqta/seal", { skip }, async () => {
+  it("a stand-in object that claims ALLOWED is refused: the client must be a SealClient from aqta-seal", { skip }, async () => {
     const standIn: SealClientLike = { authorize: async () => ({ allowed: true, outcome: "ALLOWED", code: "ALLOWED", reason: "", actionId: "x", record: {} }) };
     const tool = paymentTool({ wallet: agent, client: publicClient, approvals: [signed], seal: { client: standIn } });
     const before = await nonce();
