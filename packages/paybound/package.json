@@ -1,6 +1,6 @@
 {
   "name": "paybound",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "An AI agent with a wallet pays what a person approved, and a vault refuses the rest on chain: changed addresses, lookalike (poisoned) addresses and replays, with the reason. BSC testnet, not audited.",
   "license": "Apache-2.0",
   "type": "module",
