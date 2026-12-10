@@ -7,7 +7,7 @@
 
 **A vault contract that lets an AI agent pay what a person approved, and refuses the rest.** A changed address, a lookalike address, a raised amount or a replay is refused on chain, with the reason.
 
-**Status:** BSC testnet (chain 97), test token, not audited. npm [`paybound` 0.1.3](https://www.npmjs.com/package/paybound) and PyPI [`paybound` 0.1.0](https://pypi.org/project/paybound/). Apache-2.0. Changes: [CHANGELOG.md](CHANGELOG.md).
+**Status:** BSC testnet (chain 97), test token, not audited. npm [`paybound`](https://www.npmjs.com/package/paybound) and PyPI [`paybound` 0.1.0](https://pypi.org/project/paybound/). Apache-2.0. Changes: [CHANGELOG.md](CHANGELOG.md).
 
 ## See it refuse in 60 seconds
 
