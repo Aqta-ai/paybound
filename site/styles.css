@@ -317,44 +317,33 @@ a.live:focus-visible{outline:2px solid var(--g);outline-offset:2px;border-radius
 @media(max-width:900px){.stats{grid-template-columns:1fr 1fr}.stat.lead1{grid-column:1/-1}}
 
 
-/* Live strip: the newest vault decisions, read from the chain on load. */
-.strip{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0 36px;box-shadow:var(--card-sh)}
-.stripH{display:flex;align-items:center;gap:8px;margin:0;font-size:13px;font-weight:600;color:var(--mut);white-space:nowrap}
-.stripList{list-style:none;margin:0;padding:0;display:flex;gap:8px;flex-wrap:wrap;flex:1 1 auto;min-width:0}
+/* Live from the vault: newest decisions, three counts, the read line. */
+.live2{margin:8px 0 36px}
+.strip{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin:10px 0 12px}
+.stripList{list-style:none;margin:0;padding:0;display:flex;gap:8px;flex-wrap:wrap;min-width:0}
 .stripList li{display:flex;align-items:center;gap:8px;font-size:13px;padding:4px 10px 4px 4px;border:1px solid var(--line);border-radius:999px;background:#fff}
-.stripList li.stripSk{border:0;padding:4px 0;color:var(--mut)}
+.stripList li.stripSk{border:0;padding:4px 0;background:none;color:var(--mut)}
 .stripList a{color:var(--mut);font-family:var(--mono);font-size:12.5px;text-decoration:none}.stripList a:hover{color:var(--ink);text-decoration:underline}
-.stripAtlas{margin:0 0 0 auto;font-size:13px}.stripAtlas a{color:var(--g);font-weight:600;text-decoration:none}.stripAtlas a:hover{text-decoration:underline}
-.stripAtlas .m{margin-right:6px}
+.stripAtlas{margin:0;font-size:13px}.stripAtlas a{color:var(--g);font-weight:600;text-decoration:none}.stripAtlas a:hover{text-decoration:underline}
+.stats.s3{grid-template-columns:1.3fr 1fr 1fr;margin-bottom:8px}
+.live2 .metaLine{margin:0;font-size:12.5px;color:var(--mut)}
 
-/* Real attack cases */
+/* Real attacks: one line each */
 .cases{margin:0 0 36px}
-.caseGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.case{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--card-sh);min-width:0}
-.caseh{display:flex;align-items:center;justify-content:space-between}
-.ci{fill:none;stroke:var(--g);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;background:var(--gb);border-radius:10px;padding:7px;width:38px;height:38px}
-.when{font-size:12px;color:var(--mut);font-weight:600}
-.case h3{margin:2px 0 0;font-size:17px;letter-spacing:-.01em}
-.case p{margin:0;font-size:14px;color:var(--mut)}
-.case .cv{color:var(--ink);background:#f6faf8;border:1px solid #d9ece2;border-radius:10px;padding:10px 12px;margin-top:auto}
-.cvl{display:block;font-size:11.5px;font-weight:700;color:var(--g);margin-bottom:2px}
-.case code{font-family:var(--mono);font-size:12.5px}
-.case .src{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px}.case .src a{color:var(--mut)}.case .src a:hover{color:var(--ink)}
+.caseList{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--card-sh)}
+.caseList li{display:grid;grid-template-columns:92px 170px 1fr auto;gap:4px 14px;align-items:baseline;padding:12px 18px;border-top:1px solid var(--line);font-size:14px}
+.caseList li:first-child{border-top:0}
+.cw{font-size:12px;font-weight:600;color:var(--mut)}.cx{color:var(--mut)}
+.caseList a{color:var(--g);font-weight:600;font-size:13px;text-decoration:none}.caseList a:hover{text-decoration:underline}
 
-/* How safe, honestly */
-.safe{margin:8px 0 36px}
-.safeGrid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:12px}
-.safeCol{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:var(--card-sh);min-width:0}
-.safeCol h3{margin:0 0 10px;font-size:15px}
-.safeCol ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:14px}
-.safeCol li{display:flex;gap:8px;align-items:baseline}
-.safeCol li b{font-size:20px;letter-spacing:-.02em;color:var(--g);font-variant-numeric:tabular-nums;min-width:38px}
-.safeCol li a{color:var(--g);font-weight:600}
-.safeCol li::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--g);transform:translateY(-2px)}
-.safeCol li:has(b)::before{display:none}
-.safeCol.not li::before{background:var(--r)}
-.safeCol.plain p{margin:0;font-size:14px;color:var(--ink)}
-.safeNote{margin:12px 0 0;font-size:12.5px;color:var(--mut)}.safeNote code{font-family:var(--mono);font-size:12px}
+/* How safe it is */
+.safe{margin:0 0 36px}
+.safeRow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}
+.num3{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;box-shadow:var(--card-sh)}
+.num3 b{display:block;font-size:28px;letter-spacing:-.02em;color:var(--g);font-variant-numeric:tabular-nums}.num3 span{font-size:13px;color:var(--mut)}
+.limits{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0;font-size:14px}
+.limits span:nth-child(-n+2){font-weight:600}.limits a{color:var(--g);font-weight:600}
+.safeNote{margin:8px 0 0;font-size:12.5px;color:var(--mut)}.safeNote code{font-family:var(--mono);font-size:12px}
 
 /* Two ways to use it */
 .ways{margin:0 0 40px}
@@ -380,12 +369,11 @@ footer.ft .ftal{color:var(--g);font-weight:600}
 footer.ft .ftnote a{font-family:var(--mono);font-size:12.5px;min-height:0}
 @media(pointer:coarse){footer.ft a,footer.ft .ftnote a{min-height:44px;padding-block:0;margin-block:0}}
 
-@media(max-width:900px){.caseGrid{grid-template-columns:1fr}.safeGrid{grid-template-columns:1fr}.waysGrid{grid-template-columns:1fr}.ftg{grid-template-columns:1fr 1fr}}
-@media(max-width:760px){.stripAtlas{margin-left:0;width:100%}.strip{gap:10px}}
-.stripList{flex:0 1 auto}
-.safeCol li:not(:has(b)){display:block;padding-left:14px;position:relative}
-.safeCol li:not(:has(b))::before{position:absolute;left:0;top:.6em;transform:none}
-@media(pointer:coarse){.stripList a,.stripAtlas a,.case .src a,.wayLinks a,.safeCol li a{display:inline-flex;align-items:center;min-height:44px}footer.ft a{min-width:44px}}
-@media(min-width:1100px){.strip{flex-wrap:nowrap}.stripList{flex-wrap:nowrap;overflow:hidden}.stripAtlas{white-space:nowrap;flex:none}}
-.safeGrid{align-items:start}
-.case .src{min-height:calc(2*1.5em + 4px);align-content:flex-start}
+@media(max-width:900px){.waysGrid{grid-template-columns:1fr}.ftg{grid-template-columns:1fr 1fr}.stats.s3{grid-template-columns:1fr 1fr}.stats.s3 .lead1{grid-column:1/-1}}
+@media(max-width:760px){.caseList li{grid-template-columns:1fr auto;padding:12px 14px}.caseList .cw{grid-column:1/-1}.caseList .cx{grid-column:1/-1;grid-row:3}.caseList b{grid-row:2}.caseList a{grid-row:2;justify-self:end}.safeRow{grid-template-columns:1fr 1fr 1fr;gap:8px}.num3{padding:12px}.num3 b{font-size:22px}.num3 span{font-size:12px}}
+@media(pointer:coarse){.stripList a,.stripAtlas a,.caseList a,.wayLinks a,.limits a{display:inline-flex;align-items:center;min-height:44px}.caseList a{min-width:44px;justify-content:center}footer.ft a{min-width:44px}.stripList li{padding-block:0}}
+.readWarn{background:#fff8e6;border-color:#f1dca6;color:#6b4e00;font-weight:500;font-size:13px}
+.live2{margin:40px 0 36px}.live2 .metaLine{padding:6px 0 0}
+.safeRow{grid-template-columns:1.3fr 1fr 1fr}.limits a{white-space:nowrap}
+@media(max-width:760px){.safeRow{grid-template-columns:1fr}.num3{display:flex;align-items:baseline;gap:10px}.num3 b{font-size:22px}}
+@media(pointer:coarse){.frg{min-height:44px;display:flex;align-items:center}}
