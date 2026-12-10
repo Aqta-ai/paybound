@@ -142,4 +142,4 @@ site/          paybound.aqta.ai and its read-only API
 
 ## Licence
 
-Apache-2.0, see [LICENSE](LICENSE) and [NOTICE](NOTICE). Uses OpenZeppelin Contracts (MIT) and forge-std (MIT or Apache-2.0). Price data from Atlas; market data from the CoinMarketCap API. Maintained by Aqta.
+Apache-2.0, see [LICENSE](LICENSE) and [NOTICE](NOTICE). Uses OpenZeppelin Contracts (MIT) and forge-std (MIT or Apache-2.0). Price data from [Atlas](https://atlasoracle.io), our price-data partner; market data from the CoinMarketCap API. Maintained by Aqta.

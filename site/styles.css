@@ -315,3 +315,5 @@ a.live:focus-visible{outline:2px solid var(--g);outline-offset:2px;border-radius
 .readWarn{margin:0 0 14px;padding:10px 14px;border:1px solid #f3c9c4;background:var(--rb);color:#7d1f17;border-radius:10px;font-size:13.5px;font-weight:600}
 .readWarn[hidden]{display:none}
 @media(max-width:900px){.stats{grid-template-columns:1fr 1fr}.stat.lead1{grid-column:1/-1}}
+
+footer .partner{display:flex;align-items:center;gap:8px}footer .partner a{display:inline-flex;align-items:center}footer .partner img{height:36px;width:auto;border-radius:6px}
