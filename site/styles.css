@@ -463,3 +463,5 @@ button{color:inherit}
 .ftnote{align-items:center}
 .obcard>:last-child{margin-bottom:0}
 @media(max-width:340px){header.top .live{display:none}}
+@media(max-width:359px){.txh{flex-wrap:wrap}.txh a,.stripList a{white-space:nowrap}}
+.duo .verdict{justify-content:flex-start}
