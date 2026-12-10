@@ -316,4 +316,76 @@ a.live:focus-visible{outline:2px solid var(--g);outline-offset:2px;border-radius
 .readWarn[hidden]{display:none}
 @media(max-width:900px){.stats{grid-template-columns:1fr 1fr}.stat.lead1{grid-column:1/-1}}
 
-footer .partner{display:flex;align-items:center;gap:8px}footer .partner a{display:inline-flex;align-items:center}footer .partner img{height:36px;width:auto;border-radius:6px}
+
+/* Live strip: the newest vault decisions, read from the chain on load. */
+.strip{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0 36px;box-shadow:var(--card-sh)}
+.stripH{display:flex;align-items:center;gap:8px;margin:0;font-size:13px;font-weight:600;color:var(--mut);white-space:nowrap}
+.stripList{list-style:none;margin:0;padding:0;display:flex;gap:8px;flex-wrap:wrap;flex:1 1 auto;min-width:0}
+.stripList li{display:flex;align-items:center;gap:8px;font-size:13px;padding:4px 10px 4px 4px;border:1px solid var(--line);border-radius:999px;background:#fff}
+.stripList li.stripSk{border:0;padding:4px 0;color:var(--mut)}
+.stripList a{color:var(--mut);font-family:var(--mono);font-size:12.5px;text-decoration:none}.stripList a:hover{color:var(--ink);text-decoration:underline}
+.stripAtlas{margin:0 0 0 auto;font-size:13px}.stripAtlas a{color:var(--g);font-weight:600;text-decoration:none}.stripAtlas a:hover{text-decoration:underline}
+.stripAtlas .m{margin-right:6px}
+
+/* Real attack cases */
+.cases{margin:0 0 36px}
+.caseGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.case{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--card-sh);min-width:0}
+.caseh{display:flex;align-items:center;justify-content:space-between}
+.ci{fill:none;stroke:var(--g);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;background:var(--gb);border-radius:10px;padding:7px;width:38px;height:38px}
+.when{font-size:12px;color:var(--mut);font-weight:600}
+.case h3{margin:2px 0 0;font-size:17px;letter-spacing:-.01em}
+.case p{margin:0;font-size:14px;color:var(--mut)}
+.case .cv{color:var(--ink);background:#f6faf8;border:1px solid #d9ece2;border-radius:10px;padding:10px 12px;margin-top:auto}
+.cvl{display:block;font-size:11.5px;font-weight:700;color:var(--g);margin-bottom:2px}
+.case code{font-family:var(--mono);font-size:12.5px}
+.case .src{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px}.case .src a{color:var(--mut)}.case .src a:hover{color:var(--ink)}
+
+/* How safe, honestly */
+.safe{margin:8px 0 36px}
+.safeGrid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:12px}
+.safeCol{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:var(--card-sh);min-width:0}
+.safeCol h3{margin:0 0 10px;font-size:15px}
+.safeCol ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:14px}
+.safeCol li{display:flex;gap:8px;align-items:baseline}
+.safeCol li b{font-size:20px;letter-spacing:-.02em;color:var(--g);font-variant-numeric:tabular-nums;min-width:38px}
+.safeCol li a{color:var(--g);font-weight:600}
+.safeCol li::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--g);transform:translateY(-2px)}
+.safeCol li:has(b)::before{display:none}
+.safeCol.not li::before{background:var(--r)}
+.safeCol.plain p{margin:0;font-size:14px;color:var(--ink)}
+.safeNote{margin:12px 0 0;font-size:12.5px;color:var(--mut)}.safeNote code{font-family:var(--mono);font-size:12px}
+
+/* Two ways to use it */
+.ways{margin:0 0 40px}
+.waysGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.way{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;box-shadow:var(--card-sh);display:flex;flex-direction:column;gap:8px;min-width:0}
+.way.seal{background:var(--gb);border-color:#bfe3d0}
+.way h3{margin:0;font-size:18px;letter-spacing:-.01em}.way p{margin:0;color:var(--mut);font-size:14.5px}
+.wayLinks{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:auto!important;padding-top:6px}
+.wayLinks a:not(.obbtn):not(.go){color:var(--ink);font-weight:600;font-size:14px}
+.wayLinks .go{text-decoration:none;display:inline-flex;align-items:center;min-height:44px;background:var(--g)}
+
+/* Footer: three link groups, the partner credit, then the testnet note. */
+footer.ft{border-top:1px solid var(--line);background:#fff;margin-top:24px;padding:36px 0 28px;font-size:14px;color:var(--mut)}
+.ftg{display:grid;grid-template-columns:repeat(3,1fr) 1.2fr;gap:24px}
+.fth{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--ink);letter-spacing:0}
+.ft ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+footer.ft a{color:var(--mut);text-decoration:none;display:inline-flex;align-items:center;min-height:32px}
+footer.ft a:hover{color:var(--ink);text-decoration:underline}
+.ftp{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+footer.ft .ftlogo{min-height:44px}.ftlogo img{height:36px;width:auto;border-radius:6px;display:block}
+footer.ft .ftal{color:var(--g);font-weight:600}
+.ftnote{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;margin:28px 0 0;padding-top:16px;border-top:1px solid var(--line);font-size:13px}
+footer.ft .ftnote a{font-family:var(--mono);font-size:12.5px;min-height:0}
+@media(pointer:coarse){footer.ft a,footer.ft .ftnote a{min-height:44px;padding-block:0;margin-block:0}}
+
+@media(max-width:900px){.caseGrid{grid-template-columns:1fr}.safeGrid{grid-template-columns:1fr}.waysGrid{grid-template-columns:1fr}.ftg{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.stripAtlas{margin-left:0;width:100%}.strip{gap:10px}}
+.stripList{flex:0 1 auto}
+.safeCol li:not(:has(b)){display:block;padding-left:14px;position:relative}
+.safeCol li:not(:has(b))::before{position:absolute;left:0;top:.6em;transform:none}
+@media(pointer:coarse){.stripList a,.stripAtlas a,.case .src a,.wayLinks a,.safeCol li a{display:inline-flex;align-items:center;min-height:44px}footer.ft a{min-width:44px}}
+@media(min-width:1100px){.strip{flex-wrap:nowrap}.stripList{flex-wrap:nowrap;overflow:hidden}.stripAtlas{white-space:nowrap;flex:none}}
+.safeGrid{align-items:start}
+.case .src{min-height:calc(2*1.5em + 4px);align-content:flex-start}

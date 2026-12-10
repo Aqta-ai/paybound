@@ -140,3 +140,21 @@ document.getElementById("vbtn").addEventListener("click",()=>{if(!expanded){expa
 document.addEventListener("click",async(e)=>{const b=e.target.closest("[data-copy]");if(!b)return;const msg=document.getElementById("copyMsg");
  try{await navigator.clipboard.writeText(b.dataset.copy);const lab=b.querySelector(".cp")||b;const old=lab.textContent;lab.textContent="Copied";if(msg)msg.textContent="Copied to clipboard";setTimeout(()=>{lab.textContent=old;if(msg)msg.textContent=""},1600)}
  catch{if(msg)msg.textContent="Copy failed. Select the text instead."}});
+
+// Live strip under the hero: the three newest vault decisions from the same chain read as the list below,
+// and the newest Atlas price run when the hourly job has published one. Text only, never parsed as HTML.
+{const ol=document.getElementById("stripList");
+ if(ol){
+  if(ev.error)ol.replaceChildren(h("li",{class:"stripSk"},"BSC testnet could not be read right now."));
+  else{const evs=ev.events.filter(e=>isHex(e.tx,64)&&Number.isInteger(Number(e.block))).sort((a,b)=>Number(b.block)-Number(a.block)||Number(b.logIndex||0)-Number(a.logIndex||0)).slice(0,3);
+   if(!evs.length)ol.replaceChildren(h("li",{class:"stripSk"},"No vault decisions in this block range yet."));
+   else ol.replaceChildren(...evs.map(e=>{const p=e.kind==="paid";const tx=e.tx.toLowerCase();
+    return h("li",null,h("span",{class:"badge "+(p?"paid":"refused")},p?"Paid":"Refused"),p?null:h("span",null,REASONS[e.reason]||"Refused"),
+     h("a",{href:"https://testnet.bscscan.com/tx/"+tx,target:"_blank",rel:"noopener"},short(tx)+" ↗",h("span",{class:"sr"}," (opens in a new tab)")))}));}}
+ const at=document.getElementById("stripAtlas");
+ if(at)fetch("/api/atlas-runs").then(r=>r.ok?r.json():null).then(d=>{const runs=d&&Array.isArray(d.runs)?d.runs.filter(r=>r&&Number.isFinite(Date.parse(r.started_at))):[];if(!runs.length)return;
+  const run=runs.sort((a,b)=>Date.parse(b.started_at)-Date.parse(a.started_at))[0];const t=Date.parse(run.started_at);const vs=run.vault&&run.vault.status;
+  const out=vs==="paid"?"paid":vs==="refused"?"refused":run.decision&&run.decision.action==="hold"?"held":"no payment";
+  const when=new Date(t).toISOString().slice(0,16).replace("T"," ")+" UTC";
+  at.replaceChildren(h("a",{href:"atlas.html"},"Atlas run "+when+": "+out))}).catch(()=>{});
+}
