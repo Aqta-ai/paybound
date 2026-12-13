@@ -124,7 +124,7 @@ a.brand{text-decoration:none;color:var(--ink)}
 .obcard h2{display:flex;align-items:center;gap:10px;font-size:17px;margin:0 0 8px}.obcard h3{font-size:14px;margin:18px 0 8px}
 .obcard label{display:block;font-size:13px;font-weight:600;margin:0 0 6px}
 .obcard input,.obcard select{width:100%;min-height:44px;border:1px solid var(--line2);border-radius:10px;padding:9px 11px;font:inherit;font-size:15px;background:var(--card);color:var(--ink)}
-.obcard input{font-family:var(--mono);font-size:16px}
+.obcard input{font-family:var(--mono);font-size:16px}.obcard select{font-size:16px}
 .obcard input[aria-invalid="true"]{border-color:var(--r);background:var(--rb)}
 .hint{font-size:13px;color:var(--mut);margin:6px 0 0}.hint code{font-family:var(--mono);font-size:12.5px;color:var(--ink);overflow-wrap:anywhere}
 .obrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0 0}
