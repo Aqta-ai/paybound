@@ -46,12 +46,15 @@ contract SpendGuardHandler is Test {
         supplier = s;
         attacker = at;
 
-        // Five approvals: small one-time, multi-use, large (needs two approvers),
-        // large signed by one approver only (must never execute), native BNB.
+        // Six approvals: small one-time, multi-use, large (needs two approvers),
+        // large signed by one approver only (must never execute), native BNB with
+        // two approvers, and native BNB with one approver. Native BNB has no policy,
+        // so it fails closed to M of N and the single-signer copy must never execute.
         _add(1_000e18, 1_000e18, 1, address(token), false);
         _add(500e18, 3_000e18, 10, address(token), false);
         _add(8_000e18, 16_000e18, 2, address(token), true);
         _add(8_000e18, 16_000e18, 2, address(token), false);
+        _add(1 ether, 3 ether, 5, address(0), true);
         _add(1 ether, 3 ether, 5, address(0), false);
     }
 
@@ -281,6 +284,13 @@ contract SpendGuardVaultInvariantTest is Test {
     /// The single-approver copy of the large approval never moves funds (M-of-N).
     function invariant_singleSignerLargeApprovalNeverUsed() public view {
         (uint32 uses,, uint256 spent) = vault.usage(vault.approvalDigest(handler.approvalAt(3)));
+        assertEq(uses, 0);
+        assertEq(spent, 0);
+    }
+
+    /// Native BNB has no policy, so a single approver's signature never moves it.
+    function invariant_unconfiguredNativeNeedsAllRequiredApprovers() public view {
+        (uint32 uses,, uint256 spent) = vault.usage(vault.approvalDigest(handler.approvalAt(5)));
         assertEq(uses, 0);
         assertEq(spent, 0);
     }

@@ -51,11 +51,16 @@ contract SpendGuardVault is EIP712, Ownable2Step, ReentrancyGuard {
         uint256 amount;
     }
 
-    /// @notice Vault-wide limits for one token. Zero disables that limit.
+    /// @notice Vault-wide limits for one token (`address(0)` for native BNB).
+    ///         For `dailyLimit` and `timelockThreshold`, zero disables that limit.
+    ///         Assets with an unset or zero `multiApprovalThreshold` require
+    ///         `requiredApprovals` signatures. A positive threshold permits one
+    ///         signature for caps at or below it. `type(uint256).max` permits one
+    ///         signature for every cap. Execution uses the current policy.
     struct TokenPolicy {
         uint256 dailyLimit; // total that may leave the vault per UTC day, across all approvals (counted when funds move)
         uint256 timelockThreshold; // transfers above this wait `timelockDelay` before release
-        uint256 multiApprovalThreshold; // approvals whose cap is above this need `requiredApprovals` signers
+        uint256 multiApprovalThreshold; // unset or zero: `requiredApprovals` signatures; positive: one signature for caps at or below it
     }
 
     struct Usage {
@@ -184,6 +189,7 @@ contract SpendGuardVault is EIP712, Ownable2Step, ReentrancyGuard {
     error NotAuthorised();
     error BadConfig();
     error NotReleasable();
+    error RenounceDisabled();
 
     // ------------------------------------------------------------------ setup
 
@@ -205,6 +211,13 @@ contract SpendGuardVault is EIP712, Ownable2Step, ReentrancyGuard {
     }
 
     receive() external payable {}
+
+    /// @notice Disabled. Renouncing would leave the vault with no one able to
+    ///         unfreeze it, add an agent or withdraw, so funds could be stuck for
+    ///         good. Hand ownership to a new owner with the two-step transfer.
+    function renounceOwnership() public pure override {
+        revert RenounceDisabled();
+    }
 
     modifier onlyOwnerOrGuardian() {
         if (msg.sender != owner() && msg.sender != guardian) revert NotAuthorised();
@@ -240,10 +253,13 @@ contract SpendGuardVault is EIP712, Ownable2Step, ReentrancyGuard {
         return block.timestamp / 1 days;
     }
 
-    /// @notice Signatures an approval with this cap and token needs.
+    /// @notice Signatures an approval with this cap and token needs under the
+    ///         current policy. Assets with an unset or zero threshold require
+    ///         `requiredApprovals` signatures. A positive threshold permits one
+    ///         signature for caps at or below it.
     function approvalsNeeded(address token, uint256 cap) public view returns (uint256) {
         uint256 t = policy[token].multiApprovalThreshold;
-        return (t != 0 && cap > t) ? requiredApprovals : 1;
+        return (t == 0 || cap > t) ? requiredApprovals : 1;
     }
 
     /// @notice Dry run: why `caller` submitting this request now would be refused, or Ok.

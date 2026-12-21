@@ -6,6 +6,7 @@ Dates are UTC. Package versions are the ones published to npm and PyPI; the cont
 
 - README rewritten around a live check, install and evidence; demos, vault checks and the threat model moved to [docs/demos.md](docs/demos.md) and [docs/vault.md](docs/vault.md).
 - This changelog.
+- Vault (21 Dec, contract change, not yet deployed): Assets with an unset or zero threshold require `requiredApprovals` signatures. A positive threshold permits one signature for caps at or below it. `type(uint256).max` permits one signature for every cap. Execution uses the current policy. `renounceOwnership` reverts with `RenounceDisabled`. The vault deployed on BSC testnet predates this change.
 - `npm run quickstart:check` (22 Dec): runs the README and [docs/QUICKSTART.md](docs/QUICKSTART.md) path end to end on a local Hardhat chain and fails if any step's output differs from the docs or the whole path takes over 5 minutes. Runs in CI on a fresh copy of the commit. `--here` checks the current checkout instead; either way the approval and deployment manifest go to a temp folder, not the checkout. `scripts/deploy.ts` reads `PAYBOUND_DEPLOY_MANIFEST` on a local chain only.
 - [docs/post-quantum.md](docs/post-quantum.md) (22 Dec): what signs what today, what a quantum attacker could forge, and what moving would involve. Nothing post-quantum is built.
 - Source for an hourly Atlas price live run in `live/` (6 Dec). Not running yet.

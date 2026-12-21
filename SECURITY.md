@@ -16,7 +16,7 @@ Please do not open a public issue for a vulnerability.
 
 In scope: the contracts in `contracts/`, the SDK and CLI, the libraries in `packages/`, the demo server and the read-only API in `site/api/`.
 
-Known limits are listed in the [threat model](docs/vault.md#threat-model) and are not new findings. The test token mints to anyone by design.
+Known limits are listed in the [threat model](docs/vault.md#threat-model) and are not new findings. Contract changes are listed in the [changelog](CHANGELOG.md); the vault deployed on BSC testnet can predate them. The test token mints to anyone by design.
 
 ## No bounty
 

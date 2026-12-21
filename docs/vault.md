@@ -10,7 +10,7 @@ Every request is checked against the signed approval and against limits the owne
 |---|---|---|
 | Caller is a registered agent and the agent named in the approval | owner, approver | `NotAgent` |
 | Signatures recover to current approvers, sorted, no repeats | approvers | `BadSignature` |
-| M-of-N signatures for approvals whose cap is above a threshold | owner | `NotEnoughApprovers` |
+| M-of-N signatures for approvals whose cap is above the token's threshold, and for every approval when the token has no threshold | owner | `NotEnoughApprovers` |
 | Not expired, not revoked, uses left | approver | `Expired`, `Revoked`, `UsesExhausted` |
 | Same token and same recipient as approved | approver | `TokenMismatch`, `RecipientMismatch` |
 | Recipient on the vault allowlist (when enabled) | owner | `RecipientNotAllowed` |
@@ -20,6 +20,8 @@ Every request is checked against the signed approval and against limits the owne
 | Vault not frozen | guardian freezes, owner unfreezes | `Paused` |
 
 A lookalike address is a different address, so it is refused like any other (`test_refuses_lookalikeRecipient` in [`test/solidity/SpendGuardVault.t.sol`](../test/solidity/SpendGuardVault.t.sol)).
+
+**Multi-approval threshold.** Assets with an unset or zero threshold require `requiredApprovals` signatures. A positive threshold permits one signature for caps at or below it. `type(uint256).max` permits one signature for every cap. Native BNB is configured like any token, with `address(0)`. Execution uses the policy in force when the agent submits, not when the approval was signed, so changing a threshold changes what existing approvals need. A transfer already queued stays releasable after the multi-approval threshold is tightened, because release does not check signatures again; the guardian or owner can cancel it during the delay. A zero daily limit or timelock threshold still means that limit is off. The owner cannot renounce ownership (`RenounceDisabled`), so the vault always has someone who can unfreeze and withdraw; hand it over with the two-step transfer instead.
 
 Transfers above a per-token threshold are queued for a delay (up to 30 days) before they can be released. During the delay the guardian or owner can cancel; release checks the freeze, the allowlist and the daily limit again.
 
@@ -79,7 +81,7 @@ These controls work together; the vault does not replace them.
 - a hijacked or prompt-injected agent: it can only send approved amounts to approved recipients;
 - a stolen agent hot key: the thief can submit requests but cannot create approvals, so every drain attempt is refused and logged; the guardian can disable the key at once;
 - a replayed approval: uses are counted on chain, and a signature covers this vault and chain only;
-- one stolen approver key, for large approvals: approvals above the threshold need M signers.
+- one stolen approver key, for large approvals and for any asset without a policy: those need M signers.
 
 **It does not protect against:**
 
@@ -95,7 +97,7 @@ These controls work together; the vault does not replace them.
 - only requests from the registered agent are refused with a logged reason. A call from any other address reverts with no log, so outsiders cannot flood the decision log; some malformed or extreme inputs revert too;
 - the two-approver rule is checked per approval and the timelock per transfer, not on a running total, so one approver key can still split a large amount into smaller approvals up to the daily limit. The recipient allowlist is the backstop;
 - revoking an approval, or its expiry passing, does not cancel a transfer it has already queued; the guardian or owner cancels it during the delay;
-- the owner can withdraw funds at any time. On the testnet deployment the owner is a single test key and one approver signature is enough; a real deployment would use a multisig owner and two or more approvers;
+- the owner can withdraw funds at any time. On the testnet deployment the owner is a single test key, one approver signature is enough, and the contract predates the fail-closed rule for unconfigured assets; a real deployment would use a multisig owner and two or more approvers;
 - the daily limit counts UTC days of block time;
 - a refusal event records the agent's request, not proof that a matching approval existed;
 - a passkey signs a code for the approval. The approval page shows the details and the code, but the code comes from the same server, and the passkey prompt itself does not show the payment. The phone-wallet path shows the signed fields in the wallet itself.

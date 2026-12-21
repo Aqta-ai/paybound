@@ -47,6 +47,10 @@ contract SpendGuardVaultTest is Test {
     address internal supplier = makeAddr("supplier");
     address internal attacker = makeAddr("attacker");
 
+    /// Multi-approval threshold that lets every approval through on one signature.
+    /// An unset or zero threshold requires `requiredApprovals` signatures.
+    uint256 internal constant ONE_SIGNER = type(uint256).max;
+
     function setUp() public {
         approverA = vm.addr(APPROVER_A_PK);
         approverB = vm.addr(APPROVER_B_PK);
@@ -59,8 +63,14 @@ contract SpendGuardVaultTest is Test {
         token = new TestToken();
         token.mint(address(vault), 100_000e18);
         vm.deal(address(vault), 10 ether);
-        vm.prank(owner);
+        // Most tests below exercise one control at a time with a single approver, so the
+        // fixture opts both assets into one-signer approvals explicitly. The fail-closed
+        // rule for unset thresholds is pinned in its own section.
+        vm.startPrank(owner);
         vault.setAgent(agent, true);
+        vault.setPolicy(address(token), 0, 0, ONE_SIGNER);
+        vault.setPolicy(address(0), 0, 0, ONE_SIGNER);
+        vm.stopPrank();
         vm.warp(1_800_000_000);
     }
 
@@ -162,6 +172,18 @@ contract SpendGuardVaultTest is Test {
         SpendGuardVault.Request memory r
     ) internal view returns (SpendGuardVault.Reason reason) {
         (reason,) = vault.check(agent, a, sigs, r);
+    }
+
+    /// @dev A vault with approvers A and B, both required, no policies, the agent
+    ///      registered. The helpers sign and submit against `vault`, so it is swapped in.
+    function _freshTwoOfTwo() internal returns (SpendGuardVault fresh) {
+        address[] memory approvers = new address[](2);
+        approvers[0] = approverA;
+        approvers[1] = approverB;
+        fresh = new SpendGuardVault(owner, guardian, approvers, 2, 1 days);
+        vm.prank(owner);
+        fresh.setAgent(agent, true);
+        vault = fresh;
     }
 
     function _refusedSelector(SpendGuardVault.Reason reason) internal pure returns (bytes memory) {
@@ -470,7 +492,7 @@ contract SpendGuardVaultTest is Test {
         vm.expectRevert();
         vault.setApprover(guardian, true);
         vm.expectRevert();
-        vault.setPolicy(address(token), 0, 0, 0);
+        vault.setPolicy(address(token), 0, 0, ONE_SIGNER);
         vm.expectRevert();
         vault.setRecipientAllowed(guardian, true);
         vm.stopPrank();
@@ -480,7 +502,7 @@ contract SpendGuardVaultTest is Test {
 
     function test_largeTransferIsQueued_thenReleasedAfterDelay() public {
         vm.prank(owner);
-        vault.setPolicy(address(token), 0, 1_000e18, 0);
+        vault.setPolicy(address(token), 0, 1_000e18, ONE_SIGNER);
         SpendGuardVault.Approval memory a = _approval(4_800e18);
         uint256 id = _queue(a, _sign(APPROVER_A_PK, a), 4_800e18);
         assertEq(token.balanceOf(supplier), 0);
@@ -505,7 +527,7 @@ contract SpendGuardVaultTest is Test {
 
     function test_smallTransferIsNotDelayed() public {
         vm.prank(owner);
-        vault.setPolicy(address(token), 0, 1_000e18, 0);
+        vault.setPolicy(address(token), 0, 1_000e18, ONE_SIGNER);
         SpendGuardVault.Approval memory a = _approval(1_000e18);
         _executed(a, _sign(APPROVER_A_PK, a), _request(a, 1_000e18));
         assertEq(token.balanceOf(supplier), 1_000e18);
@@ -513,7 +535,7 @@ contract SpendGuardVaultTest is Test {
 
     function test_guardianCancelsQueuedTransferDuringDelay() public {
         vm.prank(owner);
-        vault.setPolicy(address(token), 0, 1_000e18, 0);
+        vault.setPolicy(address(token), 0, 1_000e18, ONE_SIGNER);
         SpendGuardVault.Approval memory a = _approval(4_800e18);
         SpendGuardVault.Signature[] memory sigs = _sign(APPROVER_A_PK, a);
         uint256 id = _queue(a, sigs, 4_800e18);
@@ -529,7 +551,7 @@ contract SpendGuardVaultTest is Test {
 
     function test_cancelledQueueKeepsApprovalUsed() public {
         vm.prank(owner);
-        vault.setPolicy(address(token), 0, 1_000e18, 0);
+        vault.setPolicy(address(token), 0, 1_000e18, ONE_SIGNER);
         SpendGuardVault.Approval memory a = _approval(4_800e18);
         SpendGuardVault.Signature[] memory sigs = _sign(APPROVER_A_PK, a);
         uint256 id = _queue(a, sigs, 4_800e18);
@@ -540,7 +562,7 @@ contract SpendGuardVaultTest is Test {
 
     function test_frozenVaultBlocksRelease() public {
         vm.prank(owner);
-        vault.setPolicy(address(token), 0, 1_000e18, 0);
+        vault.setPolicy(address(token), 0, 1_000e18, ONE_SIGNER);
         SpendGuardVault.Approval memory a = _approval(4_800e18);
         uint256 id = _queue(a, _sign(APPROVER_A_PK, a), 4_800e18);
         vm.warp(block.timestamp + 1 days);
@@ -553,7 +575,7 @@ contract SpendGuardVaultTest is Test {
 
     function test_disabledAgentCannotReleaseItsQueue() public {
         vm.prank(owner);
-        vault.setPolicy(address(token), 0, 1_000e18, 0);
+        vault.setPolicy(address(token), 0, 1_000e18, ONE_SIGNER);
         SpendGuardVault.Approval memory a = _approval(4_800e18);
         uint256 id = _queue(a, _sign(APPROVER_A_PK, a), 4_800e18);
         vm.prank(guardian);
@@ -588,7 +610,7 @@ contract SpendGuardVaultTest is Test {
         vm.startPrank(owner);
         vault.setAllowlistEnabled(true);
         vault.setRecipientAllowed(supplier, true);
-        vault.setPolicy(address(token), 0, 1_000e18, 0);
+        vault.setPolicy(address(token), 0, 1_000e18, ONE_SIGNER);
         vm.stopPrank();
         SpendGuardVault.Approval memory a = _approval(4_800e18);
         uint256 id = _queue(a, _sign(APPROVER_A_PK, a), 4_800e18);
@@ -604,7 +626,7 @@ contract SpendGuardVaultTest is Test {
 
     function test_dailyLimitAppliesAcrossSeparateApprovals() public {
         vm.prank(owner);
-        vault.setPolicy(address(token), 5_000e18, 0, 0);
+        vault.setPolicy(address(token), 5_000e18, 0, ONE_SIGNER);
 
         SpendGuardVault.Approval memory a = _approval(3_000e18);
         _executed(a, _sign(APPROVER_A_PK, a), _request(a, 3_000e18));
@@ -625,7 +647,7 @@ contract SpendGuardVaultTest is Test {
     /// checked again on release and waits for a day with room.
     function test_dailyLimitAppliesOnRelease() public {
         vm.prank(owner);
-        vault.setPolicy(address(token), 6_000e18, 1_000e18, 0);
+        vault.setPolicy(address(token), 6_000e18, 1_000e18, ONE_SIGNER);
         SpendGuardVault.Approval memory a = _approval(4_800e18);
         a.expiry = uint64(block.timestamp + 5 days);
         uint256 id = _queue(a, _sign(APPROVER_A_PK, a), 4_800e18);
@@ -637,7 +659,7 @@ contract SpendGuardVaultTest is Test {
         _executed(b, _sign(APPROVER_A_PK, b), _request(b, 1_000e18)); // 1,000 out today
 
         vm.prank(owner);
-        vault.setPolicy(address(token), 5_000e18, 1_000e18, 0);
+        vault.setPolicy(address(token), 5_000e18, 1_000e18, ONE_SIGNER);
         vm.prank(agent);
         vm.expectRevert(_refusedSelector(SpendGuardVault.Reason.DailyLimitExceeded));
         vault.release(id); // 1,000 + 4,800 > 5,000
@@ -650,7 +672,7 @@ contract SpendGuardVaultTest is Test {
 
     function test_dailyLimitIsPerToken() public {
         vm.prank(owner);
-        vault.setPolicy(address(token), 1_000e18, 0, 0);
+        vault.setPolicy(address(token), 1_000e18, 0, ONE_SIGNER);
         SpendGuardVault.Approval memory a = _approval(1 ether);
         a.token = address(0);
         _executed(a, _sign(APPROVER_A_PK, a), _request(a, 1 ether));
@@ -714,6 +736,123 @@ contract SpendGuardVaultTest is Test {
         vm.expectRevert(SpendGuardVault.BadConfig.selector);
         vault.setApprover(approverA, false);
         vm.stopPrank();
+    }
+
+    // ------------------------------------------------------------------ 6. multi-approval threshold
+
+    /// Two approvers, two required, no policies: native BNB and an ERC-20 need both signatures.
+    function test_unconfiguredAssetsNeedAllRequiredApprovers() public {
+        SpendGuardVault fresh = _freshTwoOfTwo();
+        TestToken second = new TestToken();
+        second.mint(address(fresh), 2_000e18);
+        vm.deal(address(fresh), 2 ether); // sets the balance directly; receive() is not called
+
+        SpendGuardVault.Approval memory n = _approval(1 ether);
+        n.token = address(0);
+        n.recipient = attacker;
+        SpendGuardVault.Approval memory t = _approval(1_000e18);
+        t.token = address(second);
+        t.recipient = attacker;
+
+        assertEq(fresh.approvalsNeeded(address(0), 1), 2);
+        assertEq(fresh.approvalsNeeded(address(second), 1), 2);
+        _refused(n, _sign(APPROVER_A_PK, n), _request(n, 1 ether), SpendGuardVault.Reason.NotEnoughApprovers);
+        _refused(n, _sign(APPROVER_B_PK, n), _request(n, 1 wei), SpendGuardVault.Reason.NotEnoughApprovers);
+        _refused(t, _sign(APPROVER_A_PK, t), _request(t, 1_000e18), SpendGuardVault.Reason.NotEnoughApprovers);
+        _refused(t, _sign(APPROVER_B_PK, t), _request(t, 1), SpendGuardVault.Reason.NotEnoughApprovers);
+        assertEq(attacker.balance, 0);
+        assertEq(second.balanceOf(attacker), 0);
+
+        // Both approvers together pay, for native BNB and for the ERC-20.
+        SpendGuardVault.Approval memory okNative = _approval(1 ether);
+        okNative.token = address(0);
+        _executed(okNative, _sign2(APPROVER_A_PK, APPROVER_B_PK, okNative), _request(okNative, 1 ether));
+        assertEq(supplier.balance, 1 ether);
+        SpendGuardVault.Approval memory okToken = _approval(1_000e18);
+        okToken.token = address(second);
+        _executed(okToken, _sign2(APPROVER_A_PK, APPROVER_B_PK, okToken), _request(okToken, 1_000e18));
+        assertEq(second.balanceOf(supplier), 1_000e18);
+    }
+
+    /// The maximum threshold permits one signature even for the maximum cap.
+    function test_maxThresholdPermitsOneSignatureForMaxCap() public {
+        vm.prank(owner);
+        vault.setPolicy(address(token), 0, 0, type(uint256).max);
+        assertEq(vault.approvalsNeeded(address(token), type(uint256).max), 1);
+        SpendGuardVault.Approval memory a = _approval(1_000e18);
+        a.cap = type(uint256).max;
+        _executed(a, _sign(APPROVER_A_PK, a), _request(a, 1_000e18));
+        assertEq(token.balanceOf(supplier), 1_000e18);
+    }
+
+    /// Execution uses the current policy: tightening after signing refuses a one-signature
+    /// approval, and relaxing again lets the same approval pay.
+    function test_policyChangesAfterSigningApplyAtExecution() public {
+        SpendGuardVault.Approval memory a = _approval(1_000e18);
+        SpendGuardVault.Signature[] memory sigs = _sign(APPROVER_A_PK, a);
+        assertEq(uint8(_reasonNow(a, sigs, _request(a, 1_000e18))), uint8(SpendGuardVault.Reason.Ok));
+
+        vm.prank(owner);
+        vault.setPolicy(address(token), 0, 0, 0);
+        _refused(a, sigs, _request(a, 1_000e18), SpendGuardVault.Reason.NotEnoughApprovers);
+
+        vm.prank(owner);
+        vault.setPolicy(address(token), 0, 0, 500e18);
+        _refused(a, sigs, _request(a, 1_000e18), SpendGuardVault.Reason.NotEnoughApprovers);
+
+        vm.prank(owner);
+        vault.setPolicy(address(token), 0, 0, 1_000e18);
+        _executed(a, sigs, _request(a, 1_000e18));
+    }
+
+    /// Release does not check signatures again, so a transfer queued before the policy
+    /// was tightened stays releasable. The guardian or owner can cancel it during the delay.
+    function test_queuedTransferStaysReleasableAfterTightening() public {
+        vm.prank(owner);
+        vault.setPolicy(address(token), 0, 1_000e18, ONE_SIGNER);
+        SpendGuardVault.Approval memory a = _approval(4_800e18);
+        uint256 id = _queue(a, _sign(APPROVER_A_PK, a), 4_800e18);
+
+        vm.prank(owner);
+        vault.setPolicy(address(token), 0, 1_000e18, 0);
+        vm.warp(block.timestamp + 1 days);
+        vm.prank(agent);
+        vault.release(id);
+        assertEq(token.balanceOf(supplier), 4_800e18);
+    }
+
+    /// A policy that sets limits but leaves the threshold at zero is not an opt-out either.
+    function test_zeroThresholdInAConfiguredPolicyNeedsAllRequiredApprovers() public {
+        vm.prank(owner);
+        vault.setPolicy(address(token), 50_000e18, 10_000e18, 0);
+        SpendGuardVault.Approval memory a = _approval(1e18);
+        _refused(a, _sign(APPROVER_A_PK, a), _request(a, 1e18), SpendGuardVault.Reason.NotEnoughApprovers);
+        _executed(a, _sign2(APPROVER_A_PK, APPROVER_C_PK, a), _request(a, 1e18));
+    }
+
+    /// One signer is possible only below a threshold the owner set on purpose.
+    function test_explicitThresholdAllowsOneSignerBelowIt() public {
+        vm.prank(owner);
+        vault.setPolicy(address(token), 0, 0, 10_000e18);
+        assertEq(vault.approvalsNeeded(address(token), 10_000e18), 1);
+        assertEq(vault.approvalsNeeded(address(token), 10_000e18 + 1), 2);
+    }
+
+    function test_renounceOwnershipIsDisabled() public {
+        vm.prank(owner);
+        vm.expectRevert(SpendGuardVault.RenounceDisabled.selector);
+        vault.renounceOwnership();
+        vm.prank(attacker);
+        vm.expectRevert(SpendGuardVault.RenounceDisabled.selector);
+        vault.renounceOwnership();
+        assertEq(vault.owner(), owner);
+        // The two-step handover still works.
+        address next = makeAddr("next");
+        vm.prank(owner);
+        vault.transferOwnership(next);
+        vm.prank(next);
+        vault.acceptOwnership();
+        assertEq(vault.owner(), next);
     }
 
     // ------------------------------------------------------------------ 7. incident log
@@ -956,7 +1095,7 @@ contract SpendGuardVaultTest is Test {
     // behaviour so a change to it is deliberate.
     function test_documentedLimit_queuedTransferOutlivesRevocationAndExpiry() public {
         vm.prank(owner);
-        vault.setPolicy(address(token), 0, 1_000e18, 0);
+        vault.setPolicy(address(token), 0, 1_000e18, ONE_SIGNER);
         SpendGuardVault.Approval memory a = _approval(4_800e18);
         uint256 id = _queue(a, _sign(APPROVER_A_PK, a), 4_800e18);
         bytes32 digest = vault.approvalDigest(a);
