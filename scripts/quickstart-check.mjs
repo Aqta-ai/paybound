@@ -12,7 +12,8 @@
 // Everything runs on a local Hardhat chain bound to 127.0.0.1:8545. No keys of your own, no .env,
 // no testnet, no network writes. The only key used is Hardhat's public development key for
 // account 0, which holds nothing on any real network. The approval file and the deployment
-// manifest go to a temp folder of this run's own, so nothing in the checkout is written or removed.
+// manifest go to a temp folder of this run's own. With --here, npm run build still updates this
+// checkout's build output and caches (artifacts/, cache/), as it would for a developer.
 import { spawn } from "node:child_process";
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -39,9 +40,10 @@ const TOKEN = "0x5fbdb2315678afecb367f032d93f642f64180aa3";
 const VAULT = "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512";
 
 // A clean environment: role, key, resume, Hardhat and Node.js variables from the caller's shell
+// (npm_config_node_options too, which npm would turn back into NODE_OPTIONS)
 // must not change the run, and scripts/deploy.ts skips .env when PAYBOUND_NO_DOTENV is 1.
 const env = { ...process.env, FORCE_COLOR: "0", NO_COLOR: "1", PAYBOUND_NO_DOTENV: "1" };
-const STRIP = /PRIVATE_KEY|_ADDRESS(ES)?$|^RPC_URL$|^BSC_|^RESUME$|REQUIRED_APPROVALS|TIMELOCK_SECONDS|^HARDHAT_|^NODE_OPTIONS$|^NODE_PATH$|^PAYBOUND_DEPLOY_MANIFEST$/;
+const STRIP = /PRIVATE_KEY|_ADDRESS(ES)?$|^RPC_URL$|^BSC_|^RESUME$|REQUIRED_APPROVALS|TIMELOCK_SECONDS|^HARDHAT_|^NODE_OPTIONS$|^npm_config_node_options$|^NODE_PATH$|^PAYBOUND_DEPLOY_MANIFEST$/;
 for (const k of Object.keys(env)) if (STRIP.test(k)) delete env[k];
 
 const started = Date.now();
@@ -111,21 +113,27 @@ function run(label, cmd, cmdArgs, { expect = [], extraEnv = {}, cwd = workdir } 
     const child = startGroup(cmd, cmdArgs, { cwd, env: { ...env, ...extraEnv }, stdio: ["ignore", "pipe", "pipe"] });
     let out = "";
     let err = "";
-    let timedOut = false;
+    let settled = false;
     child.stdout.setEncoding("utf8").on("data", (d) => (out += d));
     child.stderr.setEncoding("utf8").on("data", (d) => (err += d));
+    // On timeout the step fails at once; it does not wait for close, which a descendant holding the
+    // pipes could delay. Shutdown then stops the group.
     const timer = setTimeout(() => {
-      timedOut = true;
+      settled = true;
       signalGroup(child.pid, "SIGKILL");
+      reject(new Failure(`${label}: stopped at the ${budgetSeconds} s budget`));
     }, left);
     child.on("error", (e) => {
       clearTimeout(timer);
+      if (settled) return;
+      settled = true;
       reject(new Failure(`${label}: could not start ${cmd}: ${e.message}`));
     });
     child.on("close", async (code, signal) => {
       clearTimeout(timer);
+      if (settled) return;
+      settled = true;
       await terminateGroup(child.pid); // anything the step left running in its group
-      if (timedOut) return reject(new Failure(`${label}: stopped at the ${budgetSeconds} s budget`));
       if (code !== 0) return reject(new Failure(`${label}: command failed (${signal ?? `exit ${code}`})\n${out}${err}`));
       for (const want of expect) {
         const hit = want instanceof RegExp ? want.test(out) : out.includes(want);
@@ -137,14 +145,18 @@ function run(label, cmd, cmdArgs, { expect = [], extraEnv = {}, cwd = workdir } 
   });
 }
 
-function portInUse(port) {
+// "in use", "free", or "unknown" if nothing answers either way within 2 s.
+function probePort(port) {
   return new Promise((done) => {
     const s = createConnection({ host: "127.0.0.1", port });
-    s.once("connect", () => {
+    const finish = (state) => {
+      clearTimeout(timer);
       s.destroy();
-      done(true);
-    });
-    s.once("error", () => done(false));
+      done(state);
+    };
+    const timer = setTimeout(() => finish("unknown"), 2000);
+    s.once("connect", () => finish("in use"));
+    s.once("error", () => finish("free"));
   });
 }
 
@@ -194,17 +206,14 @@ async function shutdown(code, msg) {
   }
 }
 
-// Last resort when the process exits some other way: synchronous, so no waiting is possible.
+// Last resort on every exit, including a second signal during shutdown: synchronous, so no waiting.
 process.on("exit", () => {
   for (const pgid of [...groups]) signalGroup(pgid, "SIGKILL");
   removeTempDirs();
 });
 for (const sig of ["SIGINT", "SIGTERM"]) {
   process.on(sig, () => {
-    if (shuttingDown) {
-      for (const pgid of [...groups]) signalGroup(pgid, "SIGKILL");
-      process.exit(1);
-    }
+    if (shuttingDown) process.exit(1);
     void shutdown(1, sig === "SIGINT" ? "interrupted" : "terminated");
   });
 }
@@ -215,7 +224,9 @@ process.on("unhandledRejection", (e) => void shutdown(1, e instanceof Failure ? 
 async function main() {
   const major = Number(process.versions.node.split(".")[0]);
   if (major < 22) throw new Failure(`Node.js ${process.versions.node}: the quick start needs Node.js 22 or later`);
-  if (await portInUse(8545)) throw new Failure("port 8545 is already in use; stop the other local chain first (the quick start deploys to it)");
+  const port = await probePort(8545);
+  if (port === "in use") throw new Failure("port 8545 is already in use; stop the other local chain first (the quick start deploys to it)");
+  if (port === "unknown") throw new Failure("could not tell within 2 s whether port 8545 is free");
 
   console.log(`quick start check: ${here ? "this checkout" : "fresh copy of HEAD"}, budget ${budgetSeconds} s\n`);
 
