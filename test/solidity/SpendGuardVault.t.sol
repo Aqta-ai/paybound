@@ -789,6 +789,179 @@ contract SpendGuardVaultTest is Test {
         vault.setTimelockDelay(31 days);
     }
 
+    // ------------------------------------------------------------------ attack cases: front-running, replay, expiry, wrong token or chain
+
+    function _uses(SpendGuardVault.Approval memory a) internal view returns (uint32 uses) {
+        (uses,,) = vault.usage(vault.approvalDigest(a));
+    }
+
+    // Front-running a single-use approval: someone who copies the approval and signatures out of the
+    // mempool, or a second registered agent, submits first. Neither is paid, and neither burns the use,
+    // so the approved request still pays once.
+    function test_frontRun_singleUseApprovalCannotBeTakenOrBurnedByAnotherCaller() public {
+        address agent2 = makeAddr("agent2");
+        vm.prank(owner);
+        vault.setAgent(agent2, true);
+        SpendGuardVault.Approval memory a = _approval(4_800e18);
+        SpendGuardVault.Signature[] memory sigs = _sign(APPROVER_A_PK, a);
+        SpendGuardVault.Request memory stolen = _request(a, 4_800e18);
+        stolen.recipient = attacker;
+
+        vm.prank(attacker);
+        vm.expectRevert(_refusedSelector(SpendGuardVault.Reason.NotAgent));
+        vault.execute(a, sigs, _request(a, 4_800e18));
+
+        vm.prank(agent2);
+        (SpendGuardVault.Outcome outcome, SpendGuardVault.Reason reason,) = vault.execute(a, sigs, stolen);
+        assertEq(uint8(outcome), uint8(SpendGuardVault.Outcome.Refused));
+        assertEq(uint8(reason), uint8(SpendGuardVault.Reason.NotAgent));
+
+        assertEq(_uses(a), 0, "a refused attempt must not consume the approval");
+        _executed(a, sigs, _request(a, 4_800e18));
+        assertEq(token.balanceOf(supplier), 4_800e18);
+        assertEq(token.balanceOf(attacker), 0);
+    }
+
+    // The fooled agent itself tries first with a changed recipient and a raised amount. The refusals are
+    // logged and leave the approval intact for the real payment.
+    function test_refusalsByTheAgentDoNotConsumeTheApproval() public {
+        SpendGuardVault.Approval memory a = _approval(4_800e18);
+        SpendGuardVault.Signature[] memory sigs = _sign(APPROVER_A_PK, a);
+        SpendGuardVault.Request memory r = _request(a, 4_800e18);
+        r.recipient = attacker;
+        _refused(a, sigs, r, SpendGuardVault.Reason.RecipientMismatch);
+        _refused(a, sigs, _request(a, 4_801e18), SpendGuardVault.Reason.AmountAboveApproval);
+        assertEq(_uses(a), 0);
+        _executed(a, sigs, _request(a, 4_800e18));
+        assertEq(_uses(a), 1);
+    }
+
+    // Replay with a fresh signature: the same approval signed again by another approver has the same
+    // digest, so it shares the one use rather than opening a second one.
+    function test_replay_sameApprovalSignedByAnotherApproverSharesOneUse() public {
+        SpendGuardVault.Approval memory a = _approval(4_800e18);
+        _executed(a, _sign(APPROVER_A_PK, a), _request(a, 4_800e18));
+        _refused(a, _sign(APPROVER_B_PK, a), _request(a, 4_800e18), SpendGuardVault.Reason.UsesExhausted);
+        _refused(a, _sign2(APPROVER_A_PK, APPROVER_B_PK, a), _request(a, 4_800e18), SpendGuardVault.Reason.UsesExhausted);
+        assertEq(token.balanceOf(supplier), 4_800e18);
+    }
+
+    // Replay with another encoding of the same signature (64-byte EIP-2098 compact form). Use is counted
+    // per approval digest, not per signature bytes, so whichever way the encoding is judged it cannot pay twice.
+    function test_replay_otherSignatureEncodingCannotPayTwice() public {
+        SpendGuardVault.Approval memory a = _approval(4_800e18);
+        _executed(a, _sign(APPROVER_A_PK, a), _request(a, 4_800e18));
+        (uint8 v, bytes32 r, bytes32 s) = vm.sign(APPROVER_A_PK, vault.approvalDigest(a));
+        bytes32 vs = bytes32(uint256(s) | (uint256(v - 27) << 255));
+        SpendGuardVault.Signature[] memory compact = new SpendGuardVault.Signature[](1);
+        compact[0] = SpendGuardVault.Signature({signer: approverA, signature: abi.encodePacked(r, vs)});
+        vm.prank(agent);
+        (SpendGuardVault.Outcome outcome, SpendGuardVault.Reason reason,) = vault.execute(a, compact, _request(a, 4_800e18));
+        assertEq(uint8(outcome), uint8(SpendGuardVault.Outcome.Refused));
+        assertTrue(
+            reason == SpendGuardVault.Reason.BadSignature || reason == SpendGuardVault.Reason.UsesExhausted, "reason"
+        );
+        assertEq(token.balanceOf(supplier), 4_800e18);
+    }
+
+    // A salt makes otherwise identical approvals distinct on purpose: a person who signs the same
+    // payment twice has approved two payments. Replay protection is per approval, not per invoice.
+    function test_differentSaltIsASeparateApproval() public {
+        SpendGuardVault.Approval memory a = _approval(100e18);
+        SpendGuardVault.Approval memory b = _approval(100e18);
+        b.salt = bytes32(uint256(2));
+        _executed(a, _sign(APPROVER_A_PK, a), _request(a, 100e18));
+        _refused(a, _sign(APPROVER_A_PK, a), _request(a, 100e18), SpendGuardVault.Reason.UsesExhausted);
+        _executed(b, _sign(APPROVER_A_PK, b), _request(b, 100e18));
+        assertEq(token.balanceOf(supplier), 200e18);
+    }
+
+    function test_refuses_sameSignerListedTwiceToMeetTwoOfN() public {
+        vm.prank(owner);
+        vault.setPolicy(address(token), 0, 0, 10_000e18);
+        SpendGuardVault.Approval memory a = _approval(50_000e18);
+        SpendGuardVault.Signature[] memory sigs = new SpendGuardVault.Signature[](2);
+        sigs[0] = _sigBy(APPROVER_A_PK, a);
+        sigs[1] = _sigBy(APPROVER_A_PK, a);
+        _refused(a, sigs, _request(a, 50_000e18), SpendGuardVault.Reason.BadSignature);
+    }
+
+    function test_refuses_malformedSignatureBytesWithoutReverting() public {
+        SpendGuardVault.Approval memory a = _approval(4_800e18);
+        SpendGuardVault.Signature[] memory sigs = new SpendGuardVault.Signature[](1);
+        sigs[0] = SpendGuardVault.Signature({signer: approverA, signature: hex"deadbeef"});
+        _refused(a, sigs, _request(a, 4_800e18), SpendGuardVault.Reason.BadSignature);
+        sigs = new SpendGuardVault.Signature[](0);
+        _refused(a, sigs, _request(a, 4_800e18), SpendGuardVault.Reason.BadSignature);
+    }
+
+    function test_refuses_zeroAmount() public {
+        SpendGuardVault.Approval memory a = _approval(4_800e18);
+        SpendGuardVault.Signature[] memory sigs = _sign(APPROVER_A_PK, a);
+        _refused(a, sigs, _request(a, 0), SpendGuardVault.Reason.ZeroAmount);
+        assertEq(_uses(a), 0);
+    }
+
+    // Expiry is exclusive: the last second before `expiry` pays, `expiry` itself is refused.
+    function test_expiry_lastSecondPays_expiryItselfIsRefused() public {
+        SpendGuardVault.Approval memory a = _approval(100e18);
+        a.maxUses = 2;
+        a.cap = 200e18;
+        SpendGuardVault.Signature[] memory sigs = _sign(APPROVER_A_PK, a);
+        vm.warp(a.expiry - 1);
+        _executed(a, sigs, _request(a, 100e18));
+        vm.warp(a.expiry);
+        _refused(a, sigs, _request(a, 100e18), SpendGuardVault.Reason.Expired);
+        assertEq(token.balanceOf(supplier), 100e18);
+    }
+
+    // Wrong token: an approval for one ERC-20 cannot pay out another ERC-20 or native BNB held by the
+    // same vault, and a native BNB approval cannot pay out an ERC-20.
+    function test_refuses_anotherTokenHeldByTheSameVault() public {
+        TestToken other = new TestToken();
+        other.mint(address(vault), 100_000e18);
+        SpendGuardVault.Approval memory a = _approval(100e18);
+        SpendGuardVault.Signature[] memory sigs = _sign(APPROVER_A_PK, a);
+        SpendGuardVault.Request memory r = _request(a, 100e18);
+        r.token = address(other);
+        _refused(a, sigs, r, SpendGuardVault.Reason.TokenMismatch);
+
+        SpendGuardVault.Approval memory n = _approval(1 ether);
+        n.token = address(0);
+        SpendGuardVault.Request memory rn = _request(n, 1 ether);
+        rn.token = address(token);
+        _refused(n, _sign(APPROVER_A_PK, n), rn, SpendGuardVault.Reason.TokenMismatch);
+        assertEq(other.balanceOf(supplier), 0);
+        assertEq(token.balanceOf(supplier), 0);
+    }
+
+    // Wrong chain, the other direction from test_refuses_approvalSignedForAnotherChain: an approval
+    // signed under BNB Smart Chain mainnet's id (56) is refused on testnet (97).
+    function test_refuses_approvalSignedForMainnetIdOnTestnet() public {
+        SpendGuardVault.Approval memory a = _approval(4_800e18);
+        vm.chainId(56);
+        SpendGuardVault.Signature[] memory sigs = _sign(APPROVER_A_PK, a);
+        vm.chainId(97);
+        _refused(a, sigs, _request(a, 4_800e18), SpendGuardVault.Reason.BadSignature);
+    }
+
+    // Documented limit (docs/vault.md): a transfer already queued is not cancelled when its approval is
+    // later revoked or expires. The guardian or owner cancels it during the delay. This test pins that
+    // behaviour so a change to it is deliberate.
+    function test_documentedLimit_queuedTransferOutlivesRevocationAndExpiry() public {
+        vm.prank(owner);
+        vault.setPolicy(address(token), 0, 1_000e18, 0);
+        SpendGuardVault.Approval memory a = _approval(4_800e18);
+        uint256 id = _queue(a, _sign(APPROVER_A_PK, a), 4_800e18);
+        bytes32 digest = vault.approvalDigest(a);
+        vm.prank(approverB);
+        vault.revoke(digest);
+        vm.warp(a.expiry + 1);
+        vm.prank(agent);
+        vault.release(id);
+        assertEq(token.balanceOf(supplier), 4_800e18);
+    }
+
     // ------------------------------------------------------------------ fuzz
 
     function testFuzz_neverPaysMoreThanApproved(uint256 amount) public {

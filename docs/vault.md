@@ -93,7 +93,7 @@ These controls work together; the vault does not replace them.
 
 - only requests from the registered agent are refused with a logged reason. A call from any other address reverts with no log, so outsiders cannot flood the decision log; some malformed or extreme inputs revert too;
 - the two-approver rule is checked per approval and the timelock per transfer, not on a running total, so one approver key can still split a large amount into smaller approvals up to the daily limit. The recipient allowlist is the backstop;
-- revoking an approval does not cancel a transfer it has already queued; the guardian or owner cancels it;
+- revoking an approval, or its expiry passing, does not cancel a transfer it has already queued; the guardian or owner cancels it during the delay;
 - the owner can withdraw funds at any time. On the testnet deployment the owner is a single test key and one approver signature is enough; a real deployment would use a multisig owner and two or more approvers;
 - the daily limit counts UTC days of block time;
 - a refusal event records the agent's request, not proof that a matching approval existed;
