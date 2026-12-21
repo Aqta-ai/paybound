@@ -9,6 +9,17 @@ are wall clock on that machine. CI runs the same steps on every push:
 
 You need Node.js 22 or later and git.
 
+One command runs steps 1, 2, 3 and 5 below from a fresh copy of the repository and checks every
+output against this page, with a 5 minute budget (CI runs it on every push):
+
+```sh
+npm run quickstart:check            # fresh copy: npm ci, build, demo, local vault, command line
+npm run quickstart:check -- --here  # this checkout as it is, after npm ci
+```
+
+Expected last lines: `first refusal after N s; whole quick start N s (budget 300 s)` and `PASS quick start`.
+It needs port 8545 free and stops the local chain it starts.
+
 ## 1. Clone and install (about 6 s)
 
 ```sh

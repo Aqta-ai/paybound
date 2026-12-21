@@ -31,6 +31,7 @@
     "proof:market": "tsx scripts/testnet-market-proof.ts",
     "verify:seal": "node scripts/verify-seal-records.mjs",
     "site:vendor": "node scripts/build-site-vendor.mjs",
+    "quickstart:check": "node scripts/quickstart-check.mjs",
     "check": "npm run build && npm run typecheck:all && npm test && npm run test:live"
   },
   "engines": {

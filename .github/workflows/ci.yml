@@ -54,6 +54,9 @@ jobs:
           npm run demo | tee demo-output.txt
           grep -q "attacker received 0 tUSD" demo-output.txt
 
+      - name: Quick start end to end (README and docs/QUICKSTART.md, 5 minute budget)
+        run: npm run quickstart:check -- --here
+
   python:
     name: Python SDK (offline)
     runs-on: ubuntu-latest
