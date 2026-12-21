@@ -7,6 +7,7 @@
 // missing. Every write waits for its receipt; a manifest is written after each step.
 import { network } from "hardhat";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 import { formatEther, getAddress, parseEther, parseUnits, type Address, type Hex } from "viem";
 import { approvalDigest as sdkDigest, newApproval } from "../sdk/index.js";
 
@@ -61,8 +62,11 @@ const startBlock = await publicClient.getBlockNumber();
 if (testnet) await publicClient.getLogs({ address: me, fromBlock: startBlock - 100n, toBlock: startBlock }); // RPC must serve address-filtered getLogs (the BNB seed nodes do not)
 
 // ------------------------------------------------------------------ manifest
-mkdirSync("deployments", { recursive: true });
-const file = `deployments/${testnet ? "bsc-testnet" : "local"}.local.json`;
+// On a local chain PAYBOUND_DEPLOY_MANIFEST can name another manifest path; the quick start check
+// uses it so it never touches deployments/local.local.json. Testnet always uses the default path.
+const manifestOverride = testnet ? undefined : process.env.PAYBOUND_DEPLOY_MANIFEST?.trim() || undefined;
+const file = manifestOverride ?? `deployments/${testnet ? "bsc-testnet" : "local"}.local.json`;
+mkdirSync(dirname(file), { recursive: true });
 type Manifest = Record<string, unknown> & { steps: string[] };
 const resume = env("RESUME") === "1" && existsSync(file);
 const m: Manifest = resume ? JSON.parse(readFileSync(file, "utf8")) : { steps: [] };

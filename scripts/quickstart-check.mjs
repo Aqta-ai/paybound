@@ -11,10 +11,10 @@
 //
 // Everything runs on a local Hardhat chain bound to 127.0.0.1:8545. No keys of your own, no .env,
 // no testnet, no network writes. The only key used is Hardhat's public development key for
-// account 0, which holds nothing on any real network. With --here, the approval file goes to a
-// temp folder and any existing deployments/local.local.json is restored afterwards.
-import { spawn, execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+// account 0, which holds nothing on any real network. The approval file and the deployment
+// manifest go to a temp folder of this run's own, so nothing in the checkout is written or removed.
+import { spawn } from "node:child_process";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createConnection } from "node:net";
@@ -38,78 +38,103 @@ const OTHER = "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC";
 const TOKEN = "0x5fbdb2315678afecb367f032d93f642f64180aa3";
 const VAULT = "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512";
 
-// A clean environment: role, key and resume variables from the caller's shell must not leak into
-// the run, and scripts/deploy.ts skips .env when PAYBOUND_NO_DOTENV is 1.
+// A clean environment: role, key, resume, Hardhat and Node.js variables from the caller's shell
+// must not change the run, and scripts/deploy.ts skips .env when PAYBOUND_NO_DOTENV is 1.
 const env = { ...process.env, FORCE_COLOR: "0", NO_COLOR: "1", PAYBOUND_NO_DOTENV: "1" };
-for (const k of Object.keys(env)) {
-  if (/PRIVATE_KEY|_ADDRESS(ES)?$|^RPC_URL$|^BSC_|^RESUME$|REQUIRED_APPROVALS|TIMELOCK_SECONDS/.test(k)) delete env[k];
-}
+const STRIP = /PRIVATE_KEY|_ADDRESS(ES)?$|^RPC_URL$|^BSC_|^RESUME$|REQUIRED_APPROVALS|TIMELOCK_SECONDS|^HARDHAT_|^NODE_OPTIONS$|^NODE_PATH$|^PAYBOUND_DEPLOY_MANIFEST$/;
+for (const k of Object.keys(env)) if (STRIP.test(k)) delete env[k];
 
 const started = Date.now();
 const deadline = started + budgetSeconds * 1000;
-const steps = [];
-let node;
 let workdir = repoRoot;
-let tempdir;
-let scratch;
-let manifest; // { file, saved } when this checkout's deployment manifest must be restored
-let cleanedUp = false;
+const tempDirs = [];
 
-function elapsed(t) {
-  return ((Date.now() - t) / 1000).toFixed(1);
-}
+class Failure extends Error {}
+const elapsed = (t) => ((Date.now() - t) / 1000).toFixed(1);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const ok = (label, t) => console.log(`ok  ${label.padEnd(50)} ${elapsed(t).padStart(6)} s`);
 
 function remainingMs(label) {
   const left = deadline - Date.now();
-  if (left <= 0) fail(`${label}: over the ${budgetSeconds} s budget before it started`);
+  if (left <= 0) throw new Failure(`${label}: over the ${budgetSeconds} s budget before it started`);
   return left;
 }
 
-// Steps run asynchronously so a signal or the budget can stop them at any moment. Each step runs in
-// its own process group, which is killed when the budget runs out or the check is interrupted.
-let current;
-function run(label, cmd, cmdArgs, { expect = [], extraEnv = {} } = {}) {
+// ------------------------------------------------------------------ process groups
+// Every child runs detached, so it leads a new process group whose id is its pid. The group is
+// tracked until it is empty, so descendants are still signalled after the leader has exited.
+const groups = new Set();
+
+function signalGroup(pgid, signal) {
+  if (!Number.isInteger(pgid) || pgid <= 1 || pgid === process.pid || !groups.has(pgid)) return false;
+  try {
+    process.kill(-pgid, signal);
+    return true;
+  } catch (e) {
+    if (e.code === "ESRCH") groups.delete(pgid); // group is empty
+    return false;
+  }
+}
+
+const groupAlive = (pgid) => signalGroup(pgid, 0);
+
+async function waitGroupGone(pgid, ms) {
+  const until = Date.now() + ms;
+  while (Date.now() < until) {
+    if (!groupAlive(pgid)) return true;
+    await sleep(100);
+  }
+  return !groupAlive(pgid);
+}
+
+// SIGTERM, up to 3 s to exit, then SIGKILL, up to 2 s more. Asynchronous, so children are reaped.
+async function terminateGroup(pgid) {
+  if (!groupAlive(pgid)) return;
+  signalGroup(pgid, "SIGTERM");
+  if (await waitGroupGone(pgid, 3000)) return;
+  signalGroup(pgid, "SIGKILL");
+  if (!(await waitGroupGone(pgid, 2000))) console.error(`warning: process group ${pgid} did not exit`);
+  groups.delete(pgid);
+}
+
+function startGroup(cmd, cmdArgs, options) {
+  const child = spawn(cmd, cmdArgs, { cwd: workdir, env, ...options, detached: true });
+  if (Number.isInteger(child.pid)) groups.add(child.pid);
+  return child;
+}
+
+// Runs one step in its own process group with the time left in the budget as a hard limit.
+function run(label, cmd, cmdArgs, { expect = [], extraEnv = {}, cwd = workdir } = {}) {
   const t = Date.now();
   const left = remainingMs(label);
-  return new Promise((done) => {
-    const child = spawn(cmd, cmdArgs, {
-      cwd: workdir,
-      env: { ...env, ...extraEnv },
-      stdio: ["ignore", "pipe", "pipe"],
-      detached: true,
-    });
-    current = child;
+  return new Promise((done, reject) => {
+    const child = startGroup(cmd, cmdArgs, { cwd, env: { ...env, ...extraEnv }, stdio: ["ignore", "pipe", "pipe"] });
     let out = "";
     let err = "";
+    let timedOut = false;
     child.stdout.setEncoding("utf8").on("data", (d) => (out += d));
     child.stderr.setEncoding("utf8").on("data", (d) => (err += d));
     const timer = setTimeout(() => {
-      killGroup(child, "SIGKILL");
-      fail(`${label}: stopped at the ${budgetSeconds} s budget`);
+      timedOut = true;
+      signalGroup(child.pid, "SIGKILL");
     }, left);
-    child.on("error", (e) => fail(`${label}: could not start ${cmd}: ${e.message}`));
-    child.on("close", (code, signal) => {
+    child.on("error", (e) => {
       clearTimeout(timer);
-      current = undefined;
-      if (code !== 0) fail(`${label}: command failed (${signal ?? `exit ${code}`})\n${out}${err}`);
+      reject(new Failure(`${label}: could not start ${cmd}: ${e.message}`));
+    });
+    child.on("close", async (code, signal) => {
+      clearTimeout(timer);
+      await terminateGroup(child.pid); // anything the step left running in its group
+      if (timedOut) return reject(new Failure(`${label}: stopped at the ${budgetSeconds} s budget`));
+      if (code !== 0) return reject(new Failure(`${label}: command failed (${signal ?? `exit ${code}`})\n${out}${err}`));
       for (const want of expect) {
-        const ok = want instanceof RegExp ? want.test(out) : out.includes(want);
-        if (!ok) fail(`${label}: expected ${want} in the output\n${out}`);
+        const hit = want instanceof RegExp ? want.test(out) : out.includes(want);
+        if (!hit) return reject(new Failure(`${label}: expected ${want} in the output\n${out}`));
       }
-      steps.push([label, elapsed(t)]);
-      console.log(`ok  ${label.padEnd(50)} ${elapsed(t).padStart(6)} s`);
+      ok(label, t);
       done(out);
     });
   });
-}
-
-function killGroup(child, signal) {
-  if (!child || child.exitCode !== null || child.signalCode !== null) return;
-  try {
-    process.kill(-child.pid, signal);
-  } catch {
-    // already gone
-  }
 }
 
 function portInUse(port) {
@@ -123,108 +148,89 @@ function portInUse(port) {
   });
 }
 
-async function rpcReady() {
+async function rpcReady(chain) {
   const until = Math.min(deadline, Date.now() + 60_000);
   while (Date.now() < until) {
-    if (node.exitCode !== null) fail(`the local chain exited early with code ${node.exitCode}`);
+    if (chain.exitCode !== null || chain.signalCode !== null) throw new Failure(`the local chain exited early (${chain.signalCode ?? chain.exitCode})`);
     try {
       const r = await fetch("http://127.0.0.1:8545", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_chainId", params: [] }),
+        signal: AbortSignal.timeout(Math.max(1, Math.min(1000, until - Date.now()))),
       });
       const j = await r.json();
       if (j.result === "0x7a69") return;
     } catch {
-      // not up yet
+      // not up yet, or the request timed out
     }
-    await new Promise((r) => setTimeout(r, 200));
+    await sleep(200);
   }
-  fail("local chain did not answer on 127.0.0.1:8545 in time");
+  throw new Failure("local chain did not answer on 127.0.0.1:8545 in time");
 }
 
-// Synchronous so it can run from a signal handler or process exit. The local chain runs in its own
-// process group, so the whole group is stopped, then killed if it is still there.
-function stopNode() {
-  if (!node || node.exitCode !== null || node.signalCode !== null) return;
-  try {
-    process.kill(-node.pid, "SIGTERM");
-  } catch {
-    // already gone
-  }
-  const until = Date.now() + 3000;
-  while (Date.now() < until) {
+// ------------------------------------------------------------------ shutdown
+let shuttingDown = false;
+
+function removeTempDirs() {
+  for (const d of tempDirs.splice(0)) {
     try {
-      process.kill(-node.pid, 0);
-    } catch {
-      return; // group has exited
+      rmSync(d, { recursive: true, force: true });
+    } catch (e) {
+      console.error(`warning: could not remove ${d}: ${e.message}`);
     }
-    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 100);
   }
+}
+
+async function shutdown(code, msg) {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  if (msg) console.error(`FAIL ${msg}`);
   try {
-    process.kill(-node.pid, "SIGKILL");
-  } catch {
-    // already gone
+    await Promise.allSettled([...groups].map(terminateGroup));
+  } finally {
+    removeTempDirs();
+    process.exit(code);
   }
 }
 
-function cleanup() {
-  if (cleanedUp) return;
-  cleanedUp = true;
-  killGroup(current, "SIGKILL");
-  stopNode();
-  if (manifest) {
-    if (manifest.saved === null) rmSync(manifest.file, { force: true });
-    else writeFileSync(manifest.file, manifest.saved);
-  }
-  if (scratch) rmSync(scratch, { recursive: true, force: true });
-  if (tempdir) rmSync(tempdir, { recursive: true, force: true });
+// Last resort when the process exits some other way: synchronous, so no waiting is possible.
+process.on("exit", () => {
+  for (const pgid of [...groups]) signalGroup(pgid, "SIGKILL");
+  removeTempDirs();
+});
+for (const sig of ["SIGINT", "SIGTERM"]) {
+  process.on(sig, () => {
+    if (shuttingDown) {
+      for (const pgid of [...groups]) signalGroup(pgid, "SIGKILL");
+      process.exit(1);
+    }
+    void shutdown(1, sig === "SIGINT" ? "interrupted" : "terminated");
+  });
 }
+process.on("uncaughtException", (e) => void shutdown(1, e instanceof Failure ? e.message : (e?.stack ?? String(e))));
+process.on("unhandledRejection", (e) => void shutdown(1, e instanceof Failure ? e.message : (e?.stack ?? String(e))));
 
-function fail(msg) {
-  console.error(`FAIL ${msg}`);
-  cleanup();
-  process.exit(1);
-}
-
-process.on("exit", cleanup);
-process.on("SIGINT", () => fail("interrupted"));
-process.on("SIGTERM", () => fail("terminated"));
-process.on("uncaughtException", (e) => fail(e?.stack ?? String(e)));
-process.on("unhandledRejection", (e) => fail(e?.stack ?? String(e)));
-
-try {
+// ------------------------------------------------------------------ the quick start
+async function main() {
   const major = Number(process.versions.node.split(".")[0]);
-  if (major < 22) fail(`Node.js ${process.versions.node}: the quick start needs Node.js 22 or later`);
-  if (await portInUse(8545)) fail("port 8545 is already in use; stop the other local chain first (the quick start deploys to it)");
+  if (major < 22) throw new Failure(`Node.js ${process.versions.node}: the quick start needs Node.js 22 or later`);
+  if (await portInUse(8545)) throw new Failure("port 8545 is already in use; stop the other local chain first (the quick start deploys to it)");
 
   console.log(`quick start check: ${here ? "this checkout" : "fresh copy of HEAD"}, budget ${budgetSeconds} s\n`);
 
-  // Scratch space outside the repository: the approval file and the archive go here.
-  scratch = mkdtempSync(join(tmpdir(), "paybound-quickstart-scratch-"));
+  // Scratch space outside the repository: the archive, the approval file and the deployment manifest.
+  const scratch = mkdtempSync(join(tmpdir(), "paybound-quickstart-scratch-"));
+  tempDirs.push(scratch);
 
   if (!here) {
-    tempdir = mkdtempSync(join(tmpdir(), "paybound-quickstart-"));
-    const t = Date.now();
+    const copy = mkdtempSync(join(tmpdir(), "paybound-quickstart-"));
+    tempDirs.push(copy);
     const tar = join(scratch, "head.tar");
-    try {
-      execFileSync("git", ["-C", repoRoot, "archive", "--format=tar", "-o", tar, "HEAD"], { env, stdio: ["ignore", "pipe", "pipe"] });
-    } catch (e) {
-      fail(`git archive HEAD failed\n${e.stderr ?? ""}`);
-    }
-    try {
-      execFileSync("tar", ["-x", "-f", tar, "-C", tempdir], { env, stdio: ["ignore", "pipe", "pipe"] });
-    } catch (e) {
-      fail(`extracting the archive failed\n${e.stderr ?? ""}`);
-    }
-    workdir = tempdir;
-    steps.push(["copy committed HEAD", elapsed(t)]);
-    console.log(`ok  ${"copy committed HEAD".padEnd(50)} ${elapsed(t).padStart(6)} s`);
+    await run("git archive HEAD", "git", ["-C", repoRoot, "archive", "--format=tar", "-o", tar, "HEAD"], { cwd: scratch });
+    await run("extract the copy", "tar", ["-x", "-f", tar, "-C", copy], { cwd: scratch });
+    workdir = copy;
     await run("npm ci", "npm", ["ci", "--no-audit", "--no-fund"]);
-  } else {
-    // deploy:local writes deployments/local.local.json; keep whatever this checkout had there.
-    const file = join(workdir, "deployments", "local.local.json");
-    manifest = { file, saved: existsSync(file) ? readFileSync(file) : null };
   }
 
   // README "Or run the whole attack set on a local chain", and QUICKSTART steps 2 and 3.
@@ -243,22 +249,19 @@ try {
 
   // QUICKSTART step 5: a local node, a vault, one approval, three requests through the command line.
   // The docs say `npx hardhat node`; here the same binary runs directly, bound to 127.0.0.1, in its
-  // own process group so cleanup can stop it and anything it started.
+  // own process group so shutdown can stop it and anything it started.
   const t5 = Date.now();
   const hardhat = join(workdir, "node_modules", ".bin", "hardhat");
-  if (!existsSync(hardhat)) fail(`${hardhat} not found; run npm ci first`);
-  node = spawn(hardhat, ["node", "--hostname", "127.0.0.1", "--port", "8545"], {
-    cwd: workdir,
-    env,
-    stdio: "ignore",
-    detached: true,
-  });
-  node.on("error", (e) => fail(`could not start the local chain: ${e.message}`));
-  await rpcReady();
-  steps.push(["hardhat node (127.0.0.1:8545)", elapsed(t5)]);
-  console.log(`ok  ${"hardhat node (127.0.0.1:8545)".padEnd(50)} ${elapsed(t5).padStart(6)} s`);
+  if (!existsSync(hardhat)) throw new Failure(`${hardhat} not found; run npm ci first`);
+  const chain = startGroup(hardhat, ["node", "--hostname", "127.0.0.1", "--port", "8545"], { stdio: "ignore" });
+  chain.on("error", (e) => void shutdown(1, `could not start the local chain: ${e.message}`));
+  await rpcReady(chain);
+  ok("hardhat node (127.0.0.1:8545)", t5);
 
-  await run("npm run deploy:local", "npm", ["run", "deploy:local"], { expect: [VAULT, TOKEN] });
+  // The manifest goes to this run's scratch folder; deployments/local.local.json is never touched.
+  const manifest = join(scratch, "deployment.json");
+  await run("npm run deploy:local", "npm", ["run", "deploy:local"], { expect: [VAULT, TOKEN], extraEnv: { PAYBOUND_DEPLOY_MANIFEST: manifest } });
+  if (!existsSync(manifest)) throw new Failure(`deploy:local did not write ${manifest}`);
   const guard = (label, cliArgs, expect, extraEnv) => run(label, "npm", ["run", "-s", "guard", "--", ...cliArgs], { expect, extraEnv });
 
   // The approval goes to a path of this run's own, so no other approval file is read or removed.
@@ -269,7 +272,7 @@ try {
     [/signed approval 0x[0-9a-f]{64}/, `written to ${file}`],
     { APPROVER_PRIVATE_KEY: K },
   );
-  if (!existsSync(file)) fail(`guard approve did not write ${file}`);
+  if (!existsSync(file)) throw new Failure(`guard approve did not write ${file}`);
 
   await guard("guard check: changed recipient (dry run)", ["check", file, "--recipient", OTHER], [/RecipientMismatch/], { AGENT_PRIVATE_KEY: K });
   await guard("guard submit: changed recipient", ["submit", file, "--recipient", OTHER], ["Refused RecipientMismatch"], { AGENT_PRIVATE_KEY: K });
@@ -283,8 +286,11 @@ try {
 
   const total = (Date.now() - started) / 1000;
   console.log(`\nfirst refusal after ${firstRefusal} s; whole quick start ${total.toFixed(1)} s (budget ${budgetSeconds} s)`);
-  if (total > budgetSeconds) fail(`the quick start took ${total.toFixed(1)} s, over the ${budgetSeconds} s budget`);
+  if (total > budgetSeconds) throw new Failure(`the quick start took ${total.toFixed(1)} s, over the ${budgetSeconds} s budget`);
   console.log("PASS quick start");
-} finally {
-  cleanup();
 }
+
+main().then(
+  () => shutdown(0),
+  (e) => shutdown(1, e instanceof Failure ? e.message : (e?.stack ?? String(e))),
+);
