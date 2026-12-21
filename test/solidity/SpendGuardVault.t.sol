@@ -846,21 +846,26 @@ contract SpendGuardVaultTest is Test {
         assertEq(token.balanceOf(supplier), 4_800e18);
     }
 
-    // Replay with another encoding of the same signature (64-byte EIP-2098 compact form). Use is counted
-    // per approval digest, not per signature bytes, so whichever way the encoding is judged it cannot pay twice.
-    function test_replay_otherSignatureEncodingCannotPayTwice() public {
+    // Another encoding of the same signature (64-byte EIP-2098 compact form). The vault's signature check
+    // rejects 64-byte signatures outright, so a compact signature is refused as BadSignature on a fresh,
+    // unused approval, before replay accounting is reached, and consumes nothing. After the approval is
+    // used it is still BadSignature, and nothing pays twice. Replay protection itself is exercised by
+    // test_replay_sameApprovalSignedByAnotherApproverSharesOneUse, which re-signs with valid signatures.
+    function test_refuses_compactSignatureEncodingOnAFreshApproval() public {
         SpendGuardVault.Approval memory a = _approval(4_800e18);
-        _executed(a, _sign(APPROVER_A_PK, a), _request(a, 4_800e18));
         (uint8 v, bytes32 r, bytes32 s) = vm.sign(APPROVER_A_PK, vault.approvalDigest(a));
         bytes32 vs = bytes32(uint256(s) | (uint256(v - 27) << 255));
         SpendGuardVault.Signature[] memory compact = new SpendGuardVault.Signature[](1);
         compact[0] = SpendGuardVault.Signature({signer: approverA, signature: abi.encodePacked(r, vs)});
-        vm.prank(agent);
-        (SpendGuardVault.Outcome outcome, SpendGuardVault.Reason reason,) = vault.execute(a, compact, _request(a, 4_800e18));
-        assertEq(uint8(outcome), uint8(SpendGuardVault.Outcome.Refused));
-        assertTrue(
-            reason == SpendGuardVault.Reason.BadSignature || reason == SpendGuardVault.Reason.UsesExhausted, "reason"
-        );
+        assertEq(compact[0].signature.length, 64);
+
+        _refused(a, compact, _request(a, 4_800e18), SpendGuardVault.Reason.BadSignature);
+        assertEq(_uses(a), 0);
+        assertEq(token.balanceOf(supplier), 0);
+
+        _executed(a, _sign(APPROVER_A_PK, a), _request(a, 4_800e18));
+        _refused(a, compact, _request(a, 4_800e18), SpendGuardVault.Reason.BadSignature);
+        assertEq(_uses(a), 1);
         assertEq(token.balanceOf(supplier), 4_800e18);
     }
 
@@ -915,8 +920,9 @@ contract SpendGuardVaultTest is Test {
         assertEq(token.balanceOf(supplier), 100e18);
     }
 
-    // Wrong token: an approval for one ERC-20 cannot pay out another ERC-20 or native BNB held by the
-    // same vault, and a native BNB approval cannot pay out an ERC-20.
+    // Wrong token: an approval for one ERC-20 cannot pay out another ERC-20 held by the same vault, and a
+    // native BNB approval cannot pay out an ERC-20. (An ERC-20 approval paying out native BNB is
+    // test_refuses_wrongToken.)
     function test_refuses_anotherTokenHeldByTheSameVault() public {
         TestToken other = new TestToken();
         other.mint(address(vault), 100_000e18);

@@ -54,8 +54,11 @@ jobs:
           npm run demo | tee demo-output.txt
           grep -q "attacker received 0 tUSD" demo-output.txt
 
+      # Fresh copy of HEAD, its own npm ci included in the 5 minute budget, which the script enforces.
+      # The step limit is a backstop in case the script itself hangs.
       - name: Quick start end to end (README and docs/QUICKSTART.md, 5 minute budget)
-        run: npm run quickstart:check -- --here
+        timeout-minutes: 7
+        run: npm run quickstart:check
 
   python:
     name: Python SDK (offline)

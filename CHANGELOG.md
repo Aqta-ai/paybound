@@ -6,6 +6,8 @@ Dates are UTC. Package versions are the ones published to npm and PyPI; the cont
 
 - README rewritten around a live check, install and evidence; demos, vault checks and the threat model moved to [docs/demos.md](docs/demos.md) and [docs/vault.md](docs/vault.md).
 - This changelog.
+- `npm run quickstart:check` (22 Dec): runs the README and [docs/QUICKSTART.md](docs/QUICKSTART.md) path end to end on a local Hardhat chain and fails if any step's output differs from the docs or the whole path takes over 5 minutes. Runs in CI on a fresh copy of the commit. `--here` checks the current checkout instead.
+- [docs/post-quantum.md](docs/post-quantum.md) (22 Dec): what signs what today, what a quantum attacker could forge, and what moving would involve. Nothing post-quantum is built.
 - Source for an hourly Atlas price live run in `live/` (6 Dec). Not running yet.
 - Python `paybound` 0.1.1 in source (2 Dec): the `paybound` command with `--help`, `--version` and a read-only `log`. Not yet on PyPI.
 

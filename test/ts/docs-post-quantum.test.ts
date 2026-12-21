@@ -26,7 +26,14 @@ describe("docs/post-quantum.md", () => {
   });
 
   it("states the status first and claims no post-quantum protection", () => {
-    assert.match(page, /\*\*Status: nothing in this repository uses post-quantum signatures today\.\*\*/);
+    const firstParagraph = page.split(/\n\s*\n/)[1] ?? "";
+    assert.match(page, /^# Post-quantum readiness\n/, "page starts with its title");
+    assert.ok(
+      firstParagraph.startsWith("**Status: nothing in this repository uses post-quantum signatures today.**"),
+      "the status is the first paragraph after the title",
+    );
+    assert.match(firstParagraph, /With the approver\s+types this repository supplies/, "the scope is qualified to the supplied approvers");
+    assert.match(firstParagraph, /ERC-1271 a contract approver can run any verifier its author chooses/);
     assert.match(page, /The vault is not quantum-safe, quantum-resistant or post-quantum today/);
     for (const banned of [/quantum-proof/i, /unbreakable/i, /post-quantum secure/i, /future-proof/i, /\bis quantum-safe\b/i]) {
       assert.doesNotMatch(page, banned);

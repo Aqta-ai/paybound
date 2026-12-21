@@ -10,7 +10,9 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { formatEther, getAddress, parseEther, parseUnits, type Address, type Hex } from "viem";
 import { approvalDigest as sdkDigest, newApproval } from "../sdk/index.js";
 
-if (existsSync(".env")) process.loadEnvFile(".env");
+// The quick start check (scripts/quickstart-check.mjs) sets PAYBOUND_NO_DOTENV=1 so a developer's
+// own .env cannot change the roles it deploys with.
+if (process.env.PAYBOUND_NO_DOTENV !== "1" && existsSync(".env")) process.loadEnvFile(".env");
 
 const { viem } = await network.create();
 const publicClient = await viem.getPublicClient();

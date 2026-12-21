@@ -1,7 +1,10 @@
 # Post-quantum readiness
 
-**Status: nothing in this repository uses post-quantum signatures today.** Every signature the
-vault checks, and every transaction that reaches it, uses classical elliptic-curve cryptography.
+**Status: nothing in this repository uses post-quantum signatures today.** With the approver
+types this repository supplies (a wallet signing EIP-712, and `PasskeyApprover`), every signature
+the vault checks, and every transaction that reaches it, uses classical elliptic-curve
+cryptography. Through ERC-1271 a contract approver can run any verifier its author chooses; none
+supplied here is post-quantum.
 This page lists what signs what, what a large enough quantum computer would let an attacker do,
 and what moving would involve. It is a readiness note, not a design: nothing below is built.
 
