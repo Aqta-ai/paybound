@@ -86,6 +86,7 @@ These controls work together; the vault does not replace them.
 - stolen owner keys, or stolen approver or guardian keys beyond the M-of-N threshold;
 - people approving the wrong thing, including phishing of the approvers themselves;
 - bugs in other contracts, including the token contract;
+- an attacker able to recover elliptic-curve private keys, such as a large quantum computer: every key here is secp256k1 or P-256 (see [post-quantum.md](post-quantum.md));
 - a request that matches its approval: an agent with a valid approval can pay that recipient, up to the approved amount, before the person intended, or in answer to a different request for the same recipient and amount;
 - whether the invoice behind an approval is genuine.
 

@@ -112,7 +112,7 @@ Vault decisions, read from the chain in your browser: [paybound.aqta.ai](https:/
 - **Keys still matter.** A stolen owner key, or approver keys beyond the M-of-N threshold, defeat it. On the testnet deployment the owner is a single key and one approver signature is enough.
 - **Only the registered agent gets a logged refusal.** Calls from other addresses revert with no event.
 
-Full threat model: [docs/vault.md](docs/vault.md#threat-model). Report a vulnerability: [SECURITY.md](SECURITY.md).
+Full threat model: [docs/vault.md](docs/vault.md#threat-model). Post-quantum readiness: [docs/post-quantum.md](docs/post-quantum.md). Report a vulnerability: [SECURITY.md](SECURITY.md).
 
 ## More
 
@@ -121,6 +121,7 @@ Full threat model: [docs/vault.md](docs/vault.md#threat-model). Report a vulnera
 - [docs/demos.md](docs/demos.md): the browser stage, a real local model, market data checks, passkeys, the command line, the attack simulation, deploying your own testnet vault
 - [docs/vault.md](docs/vault.md): checks, roles, reason codes, gas, threat model, comparison with wallet limits, allowlists, session keys and multisig
 - [docs/payment-flow.md](docs/payment-flow.md): architecture diagram
+- [docs/post-quantum.md](docs/post-quantum.md): post-quantum readiness, what signs what today (secp256k1, P-256), what a quantum attacker could forge, and what moving would involve. Nothing here is post-quantum yet
 - [packages/paybound-mcp](packages/paybound-mcp): read-only MCP tools (check a payment, list decisions, verify a record), run from source
 - [PRIOR-WORK.md](PRIOR-WORK.md): dated build history
 
