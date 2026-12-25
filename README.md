@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/images/paybound-dark.png">
+  <img src="./docs/images/paybound-light.png" width="100%" alt="Paybound by Aqta. Pays what a person approved and refuses the rest, on BNB Chain testnet. A wallet and a stop sign.">
+</picture>
+
 # Paybound
 
 [![CI](https://github.com/Aqta-ai/paybound/actions/workflows/ci.yml/badge.svg)](https://github.com/Aqta-ai/paybound/actions/workflows/ci.yml)
