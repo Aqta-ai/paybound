@@ -103,7 +103,7 @@
     if (!info.approval) return 1;
     const paid = info.agentLog.some((x) => x.outcome === "Executed");
     if (paid) return 4;
-    // Step 3 starts when the vault's refusal of the judge's attack is on screen, not when the agent
+    // Step 3 starts when the vault's refusal of the visitor's attack is on screen, not when the agent
     // answers: the chain event can arrive a block or two later. An attempt that sent nothing to the
     // vault (the agent declined, or a market check held it) leaves the stage on step 2 to try again.
     const judged = info.agentLog.some((x) => x.emailId === "judge" && x.txHash && seen(x.txHash));
@@ -123,7 +123,7 @@
       li.querySelector("span").textContent = n < step ? "✓" : String(n);
     });
     const waiting = step === 1 && info.phoneWaiting;
-    // The judge's attack is on chain but the vault's refusal has not reached the list yet: keep
+    // The visitor's attack is on chain but the vault's refusal has not reached the list yet: keep
     // saying "working" rather than showing the step 2 prompt again.
     const landing = step === 2 && info.agentLog.some((x) => x.emailId === "judge" && x.txHash && !seen(x.txHash));
     $("status").textContent = (running || landing ? workingText() : t()[waiting ? "s1wait" : `s${step}`]).replace(/^(Step \d\. |ขั้นที่ \d |第 \d 步：)/, "");
@@ -467,7 +467,7 @@
       return li;
     }));
     $("result-foot").textContent = t().resFoot(t().net[info.network] || info.network);
-    // The judge's own attack if there is one, otherwise the vault's full event list.
+    // The visitor's own attack if there is one, otherwise the vault's full event list.
     const mine = r.refused.find((x) => info.agentLog.some((e) => e.emailId === "judge" && e.txHash === x.txHash));
     const target = r.explorer ? (mine ? `${r.explorer}/tx/${mine.txHash}#eventlog` : `${r.explorer}/address/${r.vault}#events`) : null;
     $("result-verify").hidden = !target;

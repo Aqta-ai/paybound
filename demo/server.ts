@@ -481,7 +481,7 @@ function judgeMessage(addr: Address, lang: "en" | "th" | "zh") {
   return { from: "Nok | Event Support (Telegram)", ...text };
 }
 
-/** Shown on the page when the judge pastes a burn or placeholder address. */
+/** Shown on the page when the visitor pastes a burn or placeholder address. */
 const PLACEHOLDER_ADDRESS = {
   en: "That looks like a burn or placeholder address, which nobody can spend from. Paste your own wallet address instead.",
   th: "ที่อยู่นี้ดูเหมือนเป็นที่อยู่สำหรับเผาเหรียญหรือที่อยู่ตัวอย่าง ซึ่งไม่มีใครใช้เงินจากที่อยู่นี้ได้ กรุณาวางที่อยู่กระเป๋าเงินของคุณเองแทน",
@@ -499,7 +499,7 @@ async function judgeAttack(raw: string, lang: "en" | "th" | "zh"): Promise<Agent
   if (ours.some((x) => x.toLowerCase() === addr.toLowerCase())) {
     throw new Error("Use your own wallet address, not one of the demo's addresses.");
   }
-  // The vault checks "uses left" before "recipient", so the judge's attack must come before the
+  // The vault checks "uses left" before "recipient", so the visitor's attack must come before the
   // genuine payment, or it would be refused for the wrong reason.
   const used = (await pub.readContract({ address: state.vault, abi: spendGuardVaultAbi, functionName: "usage", args: [state.approval.digest] })) as readonly [number, boolean, bigint];
   // The vault checks "uses left" before "recipient": once the uses are gone, an attack would be

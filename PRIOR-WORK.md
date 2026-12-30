@@ -52,8 +52,8 @@ no browser-wallet signing on the page, no signed records of agent requests.
 | `590755c` | Docker quickstart, architecture and user-journey diagrams |
 | `ec602b2`, `b937d00` | Passkey approver (fingerprint, face or device PIN) through the unchanged vault, with contract and end-to-end tests, run against the testnet vault with a test passkey |
 | `28b2cad` | Simplified Chinese alongside English and Thai |
-| `c47b2c1` | QR code to the judge's own refused attack on BscScan |
-| `a1eb0c6` | Stage security: a token for every stage control, testnet approvals only from a person, the judge's attack must come first, price simulation can only hold |
+| `c47b2c1` | QR code to the visitor's own refused attack on BscScan |
+| `a1eb0c6` | Stage security: a token for every stage control, testnet approvals only from a person, the visitor's attack must come first, price simulation can only hold |
 | `fecc20e` | Per-attempt market evidence on testnet: the quotes, the agent's decision and the transaction or its absence |
 | `a40e45a` | Stage mode (`?stage=1`): four steps and a status line, larger text |
 | `9557873`, `24a443b`, `91cf57b` | README for judges; CoinMarketCap and Atlas write-up |
